@@ -1,0 +1,184 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.CreditNoteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1000">
+    <Grid Background="#f8fafc">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="*"/>    <!-- Content -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="30,20" Background="White" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="Credit Note" FontSize="28" FontWeight="Bold" Foreground="#0f172a"/>
+                    <TextBlock Text="Issue credit for returns and adjustments" FontSize="14" Foreground="#64748b" Margin="0,5,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Command="{Binding NewCreditNoteCommand}" Content="New" Padding="20,12" Margin="0,0,10,0" Style="{StaticResource AccentButton}"/>
+                    <Button Command="{Binding SaveCreditNoteAsyncCommand}" Content="Save Credit Note" Padding="25,12" FontWeight="Bold" Style="{StaticResource SuccessButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Border Padding="30">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Form -->
+                    <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                        <!-- Customer & Invoice Selection -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Credit Note Details" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Customer *" FontSize="12" Margin="0,0,0,5"/>
+                                        <ComboBox ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}" 
+                                                  DisplayMemberPath="Name" Height="40"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                        <TextBlock Text="Against Invoice" FontSize="12" Margin="0,0,0,5"/>
+                                        <ComboBox ItemsSource="{Binding PartyInvoices}" SelectedItem="{Binding SelectedInvoice}" 
+                                                  DisplayMemberPath="InvoiceNumber" Height="40"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Date" FontSize="12" Margin="0,0,0,5"/>
+                                        <DatePicker SelectedDate="{Binding CurrentCreditNote.Date}" Height="40"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Reason" FontSize="12" Margin="0,15,0,5"/>
+                                <TextBox Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Height="60" 
+                                         TextWrapping="Wrap" AcceptsReturn="True"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Items -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Return Items" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Item" FontSize="12" Margin="0,0,0,5"/>
+                                        <ComboBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" 
+                                                  DisplayMemberPath="Name" Height="40"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                        <TextBlock Text="Return Qty" FontSize="12" Margin="0,0,0,5"/>
+                                        <TextBox Text="{Binding ReturnQty}" Height="40"/>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="2" Content="Add" Command="{Binding AddItemCommand}" 
+                                            VerticalAlignment="Bottom" Height="40" Padding="25,0" Style="{StaticResource SuccessButton}"/>
+                                </Grid>
+
+                                <DataGrid ItemsSource="{Binding CreditNoteItems}" AutoGenerateColumns="False" 
+                                          IsReadOnly="True" MinHeight="200" CanUserAddRows="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Item" Binding="{Binding ItemName}" Width="*"/>
+                                        <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="80"/>
+                                        <DataGridTextColumn Header="Rate" Binding="{Binding Rate, StringFormat='N2'}" Width="100"/>
+                                        <DataGridTextColumn Header="Tax" Binding="{Binding TaxAmount, StringFormat='N2'}" Width="100"/>
+                                        <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat='N2'}" Width="120"/>
+                                        <DataGridTemplateColumn Header="" Width="50">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="&#xE107;" FontFamily="{StaticResource IconFont}" 
+                                                            Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}" Style="{StaticResource DeleteIconButton}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right: Summary & History -->
+                    <StackPanel Grid.Column="1">
+                        <!-- Summary -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Credit Summary" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
+                                
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Text="Tax (GST)"/>
+                                    <TextBlock Text="{Binding CurrentCreditNote.TotalTax, StringFormat='₹ {0:N2}'}" 
+                                               HorizontalAlignment="Right" FontWeight="Bold"/>
+                                </Grid>
+
+                                <Border Background="#dcfce7" CornerRadius="8" Padding="15" Margin="0,10,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Total Credit" FontSize="14" Foreground="#166534"/>
+                                        <TextBlock Text="{Binding CurrentCreditNote.TotalAmount, StringFormat='₹ {0:N2}'}" 
+                                                   FontSize="24" FontWeight="Bold" Foreground="#16a34a"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Recent Credit Notes -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Recent Credit Notes" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <ListBox ItemsSource="{Binding CreditNotes}" MaxHeight="300" BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Padding="10" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0" Cursor="Hand">
+                                                <Border.InputBindings>
+                                                    <MouseBinding MouseAction="LeftDoubleClick" 
+                                                                  Command="{Binding DataContext.LoadCreditNoteAsyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                  CommandParameter="{Binding}"/>
+                                                </Border.InputBindings>
+                                                <Grid>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding CreditNoteNumber}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Party.Name}" FontSize="11" Foreground="#64748b"/>
+                                                    </StackPanel>
+                                                    <StackPanel HorizontalAlignment="Right">
+                                                        <TextBlock Text="{Binding TotalAmount, StringFormat='₹{0:N2}'}" 
+                                                                   FontWeight="Bold" Foreground="#16a34a" HorizontalAlignment="Right"/>
+                                                        <TextBlock Text="{Binding Date, StringFormat='dd-MM-yyyy'}" 
+                                                                   FontSize="10" Foreground="#94a3b8" HorizontalAlignment="Right"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

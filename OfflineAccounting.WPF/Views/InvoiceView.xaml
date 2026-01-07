@@ -1,0 +1,433 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.InvoiceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1200">
+    
+    <UserControl.Resources>
+        <!-- Compact Label Style -->
+        <Style x:Key="CompactLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#64748b"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        
+        <!-- Compact TextBox Style -->
+        <Style x:Key="CompactTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#cbd5e1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        
+        <!-- Compact ComboBox Style -->
+        <Style x:Key="CompactComboBox" TargetType="ComboBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </UserControl.Resources>
+    
+    <Grid Background="#f8fafc">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="Auto"/> <!-- Invoice Info -->
+            <RowDefinition Height="*"/>    <!-- Items Grid -->
+            <RowDefinition Height="Auto"/> <!-- Footer -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="White" Padding="20,15" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="📄" FontSize="24" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontSize="20" FontWeight="Bold" Foreground="#1e293b">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Sales Invoice"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                            <Setter Property="Text" Value="Edit Invoice"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="Create and manage sales invoices" FontSize="11" Foreground="#64748b"/>
+                    </StackPanel>
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Command="{Binding ExportToPdfCommand}" Padding="15,8" Margin="0,0,10,0" Background="#f1f5f9" BorderThickness="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📄" FontSize="14" Margin="0,0,6,0"/>
+                            <TextBlock Text="Export PDF" FontSize="13"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding SaveInvoiceCommand}" Click="OnSaveClick" Padding="20,8" Background="{StaticResource PrimaryBrush}" Foreground="White" BorderThickness="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="💾" FontSize="14" Margin="0,0,6,0"/>
+                            <TextBlock Text="Save &amp; Print" FontSize="13" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Invoice Information - Horizontal Compact Layout -->
+        <Border Grid.Row="1" Background="White" Padding="20,15" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                
+                <!-- Row 1: Invoice Type, Number, Date, Customer -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Invoice Type -->
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Invoice Type" Style="{StaticResource CompactLabel}"/>
+                        <ComboBox Style="{StaticResource CompactComboBox}">
+                            <ComboBoxItem Content="GST Invoice" IsSelected="True"/>
+                            <ComboBoxItem Content="Non-GST"/>
+                            <ComboBoxItem Content="Export"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Invoice Number -->
+                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                        <TextBlock Text="Invoice No." Style="{StaticResource CompactLabel}"/>
+                        <TextBox Text="{Binding CurrentInvoice.InvoiceNumber}" IsReadOnly="True" Style="{StaticResource CompactTextBox}" Background="#f1f5f9"/>
+                    </StackPanel>
+
+                    <!-- Date -->
+                    <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                        <TextBlock Text="Date" Style="{StaticResource CompactLabel}"/>
+                        <DatePicker SelectedDate="{Binding CurrentInvoice.Date}" Height="32" FontSize="13" Padding="8,6" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Customer -->
+                    <StackPanel Grid.Column="3" Margin="0,0,10,0">
+                        <TextBlock Text="Customer *" Style="{StaticResource CompactLabel}"/>
+                        <ComboBox ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}" DisplayMemberPath="Name" Style="{StaticResource CompactComboBox}" IsEditable="True"/>
+                    </StackPanel>
+
+                    <!-- Tax Inclusive Checkbox -->
+                    <CheckBox Grid.Column="4" IsChecked="{Binding IsTaxInclusive}" Content="Tax Inclusive" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                </Grid>
+
+                <!-- Row 2: Place of Supply, Due Date, Customer GSTIN, Address -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Place of Supply -->
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Place of Supply" Style="{StaticResource CompactLabel}"/>
+                        <TextBox Style="{StaticResource CompactTextBox}" Text="Tamil Nadu"/>
+                    </StackPanel>
+
+                    <!-- Due Date -->
+                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                        <TextBlock Text="Due Date" Style="{StaticResource CompactLabel}"/>
+                        <DatePicker SelectedDate="{Binding CurrentInvoice.DueDate}" Height="32" FontSize="13" Padding="8,6" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Customer GSTIN -->
+                    <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                        <TextBlock Text="Customer GSTIN" Style="{StaticResource CompactLabel}"/>
+                        <TextBox Text="{Binding SelectedParty.GSTIN}" Style="{StaticResource CompactTextBox}"/>
+                    </StackPanel>
+
+                    <!-- Address -->
+                    <StackPanel Grid.Column="3">
+                        <TextBlock Text="Address" Style="{StaticResource CompactLabel}"/>
+                        <TextBox Text="{Binding SelectedParty.Address}" Style="{StaticResource CompactTextBox}"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Items Grid - Inline Editing -->
+        <Grid Grid.Row="2" Background="White">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Item Entry Row with Add Button -->
+            <Border Grid.Row="0" Background="#f8fafc" Padding="20,12" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40"/>  <!-- S.No -->
+                        <ColumnDefinition Width="2*"/>  <!-- Item Name -->
+                        <ColumnDefinition Width="100"/> <!-- Quantity -->
+                        <ColumnDefinition Width="80"/>  <!-- Unit -->
+                        <ColumnDefinition Width="120"/> <!-- Rate -->
+                        <ColumnDefinition Width="80"/>  <!-- Disc% -->
+                        <ColumnDefinition Width="80"/>  <!-- Tax% -->
+                        <ColumnDefinition Width="60"/>  <!-- Tax Toggle -->
+                        <ColumnDefinition Width="120"/> <!-- Amount -->
+                        <ColumnDefinition Width="80"/>  <!-- Add Button -->
+                    </Grid.ColumnDefinitions>
+                    
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/> <!-- Labels -->
+                        <RowDefinition Height="Auto"/> <!-- Input Row -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Column Headers -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="#" Style="{StaticResource CompactLabel}" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Item Name *" Style="{StaticResource CompactLabel}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Quantity *" Style="{StaticResource CompactLabel}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Unit" Style="{StaticResource CompactLabel}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="4" Text="Rate" Style="{StaticResource CompactLabel}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="5" Text="Disc %" Style="{StaticResource CompactLabel}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="6" Text="Tax %" Style="{StaticResource CompactLabel}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="7" Text="Tax Type" Style="{StaticResource CompactLabel}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="8" Text="Amount" Style="{StaticResource CompactLabel}" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="0" Grid.Column="9" Text="" Style="{StaticResource CompactLabel}"/>
+
+                    <!-- Quick Add Item Row -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="+" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                    
+                    <ComboBox Grid.Row="1" Grid.Column="1" 
+                              ItemsSource="{Binding Items}" 
+                              SelectedItem="{Binding SelectedItemToAdd}"
+                              DisplayMemberPath="Name"
+                              IsEditable="True"
+                              Height="32" Margin="0,4,4,0"/>
+                    
+                    <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding AddQuantity, UpdateSourceTrigger=PropertyChanged}" Height="32" Margin="0,4,4,0" VerticalContentAlignment="Center"/>
+                    
+                    <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding SelectedItemToAdd.Unit}" VerticalAlignment="Center" Foreground="#64748b" Margin="4,4,4,0"/>
+                    
+                    <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding SelectedItemToAdd.SalePrice, StringFormat=N2}" Height="32" Margin="0,4,4,0" VerticalContentAlignment="Center" IsReadOnly="True" Background="#f1f5f9"/>
+                    
+                    <TextBox Grid.Row="1" Grid.Column="5" Text="0" Height="32" Margin="0,4,4,0" VerticalContentAlignment="Center"/>
+                    
+                    <TextBlock Grid.Row="1" Grid.Column="6" Text="{Binding SelectedItemToAdd.TaxRate}" VerticalAlignment="Center" Foreground="#64748b" Margin="4,4,4,0"/>
+                    
+                    <CheckBox Grid.Row="1" Grid.Column="7" Content="Inc" IsChecked="{Binding IsTaxInclusive}" VerticalAlignment="Center" Margin="4,4,4,0" ToolTip="Tax Inclusive"/>
+                    
+                    <TextBlock Grid.Row="1" Grid.Column="8" Text="0.00" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="4,4,4,0"/>
+                    
+                    <Button Grid.Row="1" Grid.Column="9" Command="{Binding AddItemCommand}" Height="32" Margin="0,4,0,0" Background="{StaticResource SuccessBrush}" Foreground="White" BorderThickness="0" Padding="10,0">
+                        <TextBlock Text="+ Add" FontSize="12" FontWeight="SemiBold"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Items DataGrid -->
+            <DataGrid Grid.Row="1" ItemsSource="{Binding InvoiceItems}" AutoGenerateColumns="False" 
+                      CanUserAddRows="False" CanUserDeleteRows="False" 
+                      HeadersVisibility="None" GridLinesVisibility="Horizontal"
+                      BorderThickness="0" Background="White"
+                      RowHeight="40" FontSize="13"
+                      Margin="20,0">
+                <DataGrid.Columns>
+                    <!-- S.No -->
+                    <DataGridTextColumn Header="#" Width="40" IsReadOnly="True" Binding="{Binding SerialNumber}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Foreground" Value="#64748b"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Item Name -->
+                    <DataGridTextColumn Header="Item Name" Width="2*" Binding="{Binding ItemName}" IsReadOnly="True">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Quantity (Editable) -->
+                    <DataGridTextColumn Header="Quantity" Width="100" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Unit -->
+                    <DataGridTextColumn Header="Unit" Width="80" Binding="{Binding Unit}" IsReadOnly="True">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Foreground" Value="#64748b"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Rate (Editable) -->
+                    <DataGridTextColumn Header="Rate" Width="120" Binding="{Binding Rate, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Discount % (Editable) -->
+                    <DataGridTextColumn Header="Disc %" Width="80" Binding="{Binding DiscountPercent, UpdateSourceTrigger=PropertyChanged}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Tax % -->
+                    <DataGridTextColumn Header="Tax %" Width="80" Binding="{Binding TaxPercent}" IsReadOnly="True">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Foreground" Value="#64748b"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Tax Inclusive/Exclusive Toggle -->
+                    <DataGridTemplateColumn Header="Tax Type" Width="60">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsTaxInclusive, UpdateSourceTrigger=PropertyChanged}" 
+                                          Content="Inc" 
+                                          VerticalAlignment="Center"
+                                          ToolTip="Tax Inclusive"
+                                          FontSize="11"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Amount (Editable for Spot Editing) -->
+                    <DataGridTextColumn Header="Amount" Width="120" Binding="{Binding Amount, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <!-- Delete Button -->
+                    <DataGridTemplateColumn Header="Action" Width="40">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Cursor="Hand"
+                                        Padding="5"
+                                        ToolTip="Delete Item">
+                                    <TextBlock Text="🗑️" FontSize="14"/>
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <!-- Footer: Totals and Payment -->
+        <Border Grid.Row="3" Background="White" Padding="20,15" BorderThickness="0,1,0,0" BorderBrush="#e2e8f0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Remarks -->
+                <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                    <TextBlock Text="Remarks / Notes" Style="{StaticResource CompactLabel}"/>
+                    <TextBox Text="{Binding CurrentInvoice.Notes}" Height="80" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
+                </StackPanel>
+
+                <!-- Payment Details -->
+                <StackPanel Grid.Column="1" Margin="0,0,20,0">
+                    <TextBlock Text="Payment Details" Style="{StaticResource CompactLabel}"/>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Mode:" FontSize="12" Margin="0,0,0,8"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" Height="28" FontSize="12" Margin="0,0,0,8">
+                            <ComboBoxItem Content="Cash" IsSelected="True"/>
+                            <ComboBoxItem Content="UPI"/>
+                            <ComboBoxItem Content="Card"/>
+                            <ComboBoxItem Content="Bank Transfer"/>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Amount:" FontSize="12" Margin="0,0,0,8"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PaidAmount, UpdateSourceTrigger=LostFocus}" Height="28" FontSize="12" Margin="0,0,0,8"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Balance:" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding BalanceAmount, StringFormat='₹ {0:N2}'}" FontSize="12" FontWeight="Bold" Foreground="#ef4444"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Totals -->
+                <Border Grid.Column="2" Background="#f8fafc" Padding="15" CornerRadius="8">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Sub Total:" FontSize="12"/>
+                            <TextBlock Text="{Binding SubTotal, StringFormat='₹ {0:N2}'}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Discount:" FontSize="12"/>
+                            <TextBlock Text="{Binding TotalDiscount, StringFormat='₹ {0:N2}'}" FontSize="12" HorizontalAlignment="Right" Foreground="#10b981"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="CGST:" FontSize="12"/>
+                            <TextBlock Text="{Binding CGST, StringFormat='₹ {0:N2}'}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="SGST:" FontSize="12"/>
+                            <TextBlock Text="{Binding SGST, StringFormat='₹ {0:N2}'}" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="#cbd5e1" Margin="0,8,0,8"/>
+                        <Grid>
+                            <TextBlock Text="TOTAL AMOUNT" FontSize="14" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding TotalAmount, StringFormat='₹ {0:N2}'}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{StaticResource PrimaryBrush}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

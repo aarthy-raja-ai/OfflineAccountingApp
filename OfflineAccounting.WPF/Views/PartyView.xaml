@@ -1,0 +1,197 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.PartyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Background="{StaticResource BackgroundBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="450"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Panel: Add/Edit Customer -->
+        <Border Grid.Column="0" Background="White" BorderThickness="0,0,1,0" BorderBrush="{StaticResource BorderBrush}">
+            <Grid Margin="25">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="{Binding IsEditing, Converter={StaticResource BooleanToStringConverter}, FallbackValue='Add New Customer'}" 
+                           FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,20"/>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Text="Party Name *" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding CurrentParty.Name, UpdateSourceTrigger=PropertyChanged}" Height="40" Margin="0,0,0,15"/>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Phone Number" Style="{StaticResource LabelStyle}"/>
+                                <TextBox Text="{Binding CurrentParty.PhoneNumber}" Height="40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Email ID" Style="{StaticResource LabelStyle}"/>
+                                <TextBox Text="{Binding CurrentParty.Email}" Height="40"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Billing Address *" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding CurrentParty.Address}" Height="80" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,15"/>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="City" Style="{StaticResource LabelStyle}"/>
+                                <TextBox Text="{Binding CurrentParty.City}" Height="40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="PIN Code" Style="{StaticResource LabelStyle}"/>
+                                <TextBox Text="{Binding CurrentParty.PinCode}" Height="40"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="State *" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding States}" SelectedValue="{Binding CurrentParty.State}" Height="40" Margin="0,0,0,15"/>
+
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="GSTIN (Optional)" Style="{StaticResource LabelStyle}"/>
+                                <TextBox Text="{Binding CurrentParty.GSTIN}" Height="40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="PAN No." Style="{StaticResource LabelStyle}"/>
+                                <TextBox Text="{Binding CurrentParty.PAN}" Height="40"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="UPI ID (for payments)" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding CurrentParty.UpiId}" Height="40" Margin="0,0,0,15"/>
+
+                        <TextBlock Text="Type *" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox SelectedValue="{Binding CurrentParty.Type}" SelectedValuePath="Content" Height="40" Margin="0,0,0,20">
+                            <ComboBoxItem Content="Customer"/>
+                            <ComboBoxItem Content="Vendor"/>
+                        </ComboBox>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Actions -->
+                <Grid Grid.Row="2" Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="Cancel" Command="{Binding CancelEditCommand}" 
+                            Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Height="45"
+                            Background="Transparent" BorderBrush="{StaticResource BorderBrush}"/>
+                    <Button Grid.Column="1" Content="Save Customer" Command="{Binding SaveCommand}" 
+                            Height="45" Background="{StaticResource PrimaryBrush}" Foreground="White" FontWeight="Bold"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Right Panel: Search and Manage Customers -->
+        <Grid Grid.Column="1" Margin="30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Search and Manage Customers" FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,25"/>
+
+            <Grid Grid.Row="1" Margin="0,0,0,25">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="White" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource BorderBrush}" Margin="0,0,15,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="&#xE721;" Style="{StaticResource IconGlyph}" Foreground="#94a3b8" Margin="15,0,10,0" VerticalAlignment="Center" FontSize="16"/>
+                        <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                                 BorderThickness="0" Background="Transparent" Padding="0,12" VerticalContentAlignment="Center"
+                                 FontSize="15" Tag="Search customers..."/>
+                    </Grid>
+                </Border>
+                <Button Grid.Column="1" Content="Add New Customer" Command="{Binding CancelEditCommand}" Background="{StaticResource PrimaryBrush}" Foreground="White" Padding="25,0" Height="48" FontWeight="Bold"/>
+            </Grid>
+
+            <Border Grid.Row="2" Background="White" CornerRadius="12" Style="{StaticResource CardStyle}" Padding="0" ClipToBounds="True">
+                <DataGrid ItemsSource="{Binding Parties}" AutoGenerateColumns="False" IsReadOnly="True" BorderThickness="0" 
+                          Background="Transparent" RowHeaderWidth="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#f1f5f9"
+                          RowHeight="50" FontSize="14" Padding="10">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#f8fafc"/>
+                            <Setter Property="Foreground" Value="#64748b"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="15,12"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="1.5*"/>
+                        <DataGridTextColumn Header="Phone" Binding="{Binding PhoneNumber}" Width="1*"/>
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="0.8*"/>
+                        <DataGridTemplateColumn Header="Address" Width="2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Address}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="90" Header="">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <!-- Edit Button - Blue Circle -->
+                                        <Button ToolTip="Edit" Margin="0,0,8,0" Width="28" Height="28" Cursor="Hand"
+                                                Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="border" CornerRadius="14" Background="#dbeafe">
+                                                        <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="12" 
+                                                                   Foreground="#2563eb" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="icon"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="border" Property="Background" Value="#2563eb"/>
+                                                            <Setter TargetName="icon" Property="Foreground" Value="White"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                        <!-- Delete Button - Red Circle -->
+                                        <Button Style="{StaticResource DeleteIconButton}" ToolTip="Delete"
+                                                Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

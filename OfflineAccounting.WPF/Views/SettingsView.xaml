@@ -1,0 +1,465 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="800">
+    <Grid Background="#f8fafc">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="30,25" Background="White" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <StackPanel>
+                <TextBlock Text="Settings &amp; Administration" FontSize="28" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                <TextBlock Text="Manage your business identity and data safety" FontSize="14" Foreground="#64748b" Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Border Padding="30">
+                <StackPanel>
+                    <!-- Active Business Selection -->
+                    <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left" Margin="0,0,0,25">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Background="#dcfce7" Width="45" Height="45" CornerRadius="10" Margin="0,0,15,0">
+                                    <TextBlock Text="&#xE107;" Style="{StaticResource IconGlyph}" Foreground="{StaticResource SuccessBrush}" FontSize="22"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Active Business Selection" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="Switch between different managed companies" FontSize="12" Foreground="#64748b"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="Select the company you want to manage. All dashboard data and reports will update automatically." 
+                                       TextWrapping="Wrap" Margin="0,0,0,20" Foreground="#475569"/>
+
+                            <ComboBox ItemsSource="{Binding AvailableCompanies}" 
+                                      SelectedItem="{Binding SelectedCompany}"
+                                      DisplayMemberPath="Name"
+                                      Height="50" Padding="15,0"
+                                      FontSize="16" FontWeight="SemiBold"
+                                      VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Document Customization -->
+                    <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left" Margin="0,0,0,25">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Background="#fef3c7" Width="45" Height="45" CornerRadius="10" Margin="0,0,15,0">
+                                    <TextBlock Text="&#xE115;" Style="{StaticResource IconGlyph}" Foreground="#d97706" FontSize="22"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Document Customization" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="Personalize your invoices and terms" FontSize="12" Foreground="#64748b"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="Invoice Template" FontSize="12" Foreground="#64748b" Margin="0,0,0,5"/>
+                                    <ComboBox SelectedValue="{Binding SelectedCompany.InvoiceTemplate}" SelectedValuePath="Content" Height="40">
+                                        <ComboBoxItem Content="Classic"/>
+                                        <ComboBoxItem Content="Modern"/>
+                                        <ComboBoxItem Content="Minimal"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                    <TextBlock Text="Invoice Size" FontSize="12" Foreground="#64748b" Margin="0,0,0,5"/>
+                                    <ComboBox SelectedValue="{Binding SelectedCompany.InvoiceSize}" SelectedValuePath="Content" Height="40">
+                                        <ComboBoxItem Content="A4"/>
+                                        <ComboBoxItem Content="A5"/>
+                                        <ComboBoxItem Content="B5"/>
+                                        <ComboBoxItem Content="Thermal"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Custom Terms &amp; Conditions" FontSize="12" Foreground="#64748b" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding SelectedCompany.CustomTerms}" AcceptsReturn="True" Height="80" VerticalScrollBarVisibility="Auto" Margin="0,0,0,15" TextWrapping="Wrap"/>
+
+                            <!-- Auto Backup Settings -->
+                            <Border Background="#f0f9ff" Padding="15" CornerRadius="8" Margin="0,0,0,15">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Auto Backup" FontWeight="SemiBold" FontSize="14"/>
+                                        <TextBlock Text="Automatically backup your data" FontSize="12" Foreground="#64748b"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" IsChecked="{Binding SelectedCompany.AutoBackupEnabled}" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="Backup Frequency" FontSize="12" Foreground="#64748b" Margin="0,0,0,5"/>
+                                    <ComboBox SelectedValue="{Binding SelectedCompany.BackupFrequency}" SelectedValuePath="Content" Height="40">
+                                        <ComboBoxItem Content="Daily"/>
+                                        <ComboBoxItem Content="Weekly"/>
+                                        <ComboBoxItem Content="Monthly"/>
+                                        <ComboBoxItem Content="Manual"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                    <TextBlock Text="Retain Versions" FontSize="12" Foreground="#64748b" Margin="0,0,0,5"/>
+                                    <TextBox Text="{Binding SelectedCompany.BackupRetainVersions}" Height="40"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Button Content="Save Customization" Command="{Binding SaveCompanySettingsCommand}" 
+                                     Background="{StaticResource SuccessBrush}" Foreground="White"
+                                     Height="45" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Invoice Template Preview -->
+                    <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left" Margin="0,0,0,25">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Background="#ede9fe" Width="45" Height="45" CornerRadius="10" Margin="0,0,15,0">
+                                    <TextBlock Text="&#xE8A1;" Style="{StaticResource IconGlyph}" Foreground="#7c3aed" FontSize="22"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Template Preview" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="See how your invoices will look" FontSize="12" Foreground="#64748b"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Template Previews Grid -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Classic Template -->
+                                <Border Grid.Column="0" Background="#f8fafc" CornerRadius="8" Padding="10" Margin="0,0,8,0" Height="180">
+                                    <StackPanel>
+                                        <TextBlock Text="CLASSIC" FontSize="10" FontWeight="Bold" Foreground="#64748b" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                        <Border Background="White" CornerRadius="4" Padding="8" Height="140">
+                                            <StackPanel>
+                                                <Border Background="#0f172a" Height="20" CornerRadius="2" Margin="0,0,0,5"/>
+                                                <Border Background="#e2e8f0" Height="8" Width="60" HorizontalAlignment="Left" CornerRadius="2" Margin="0,0,0,3"/>
+                                                <Border Background="#e2e8f0" Height="6" Width="80" HorizontalAlignment="Left" CornerRadius="2" Margin="0,0,0,8"/>
+                                                <Border Background="#f1f5f9" Height="35" CornerRadius="2" Margin="0,0,0,5"/>
+                                                <Border Background="#f1f5f9" Height="35" CornerRadius="2" Margin="0,0,0,5"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <Border Background="#0f172a" Height="12" Width="40" CornerRadius="2"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Modern Template -->
+                                <Border Grid.Column="1" Background="#f8fafc" CornerRadius="8" Padding="10" Margin="4,0" Height="180">
+                                    <StackPanel>
+                                        <TextBlock Text="MODERN" FontSize="10" FontWeight="Bold" Foreground="#64748b" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                        <Border Background="White" CornerRadius="4" Padding="8" Height="140">
+                                            <StackPanel>
+                                                <Border Height="25" CornerRadius="4" Margin="0,0,0,5">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#3b82f6" Offset="0"/>
+                                                            <GradientStop Color="#8b5cf6" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Border Background="#dbeafe" Height="20" Width="50" HorizontalAlignment="Left" CornerRadius="10"/>
+                                                    <Border Background="#e2e8f0" Height="8" Width="40" HorizontalAlignment="Right" CornerRadius="2"/>
+                                                </Grid>
+                                                <Border Background="#f1f5f9" Height="30" CornerRadius="4" Margin="0,0,0,4"/>
+                                                <Border Background="#f1f5f9" Height="30" CornerRadius="4" Margin="0,0,0,4"/>
+                                                <Border Background="#3b82f6" Height="15" Width="50" CornerRadius="8" HorizontalAlignment="Right"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Minimal Template -->
+                                <Border Grid.Column="2" Background="#f8fafc" CornerRadius="8" Padding="10" Margin="8,0,0,0" Height="180">
+                                    <StackPanel>
+                                        <TextBlock Text="MINIMAL" FontSize="10" FontWeight="Bold" Foreground="#64748b" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                        <Border Background="White" CornerRadius="4" Padding="8" Height="140" BorderThickness="1" BorderBrush="#e2e8f0">
+                                            <StackPanel>
+                                                <Border Background="#f8fafc" Height="6" Width="40" HorizontalAlignment="Left" CornerRadius="2" Margin="0,0,0,3"/>
+                                                <Border Background="#e2e8f0" Height="4" Width="60" HorizontalAlignment="Left" CornerRadius="2" Margin="0,0,0,10"/>
+                                                <Border BorderBrush="#e2e8f0" BorderThickness="0,1,0,0" Margin="0,0,0,5"/>
+                                                <Border Background="#f8fafc" Height="20" CornerRadius="2" Margin="0,0,0,3"/>
+                                                <Border Background="#f8fafc" Height="20" CornerRadius="2" Margin="0,0,0,3"/>
+                                                <Border Background="#f8fafc" Height="20" CornerRadius="2" Margin="0,0,0,5"/>
+                                                <Border BorderBrush="#e2e8f0" BorderThickness="0,1,0,0" Margin="0,0,0,5"/>
+                                                <TextBlock Text="Total" FontSize="8" Foreground="#64748b" HorizontalAlignment="Right"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Size Indicators -->
+                            <Border Background="#f8fafc" CornerRadius="8" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Paper Size Reference" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Background="#dbeafe" Padding="8,4" CornerRadius="4" Margin="0,0,8,0">
+                                            <TextBlock Text="A4: 210×297mm" FontSize="10" Foreground="#1d4ed8"/>
+                                        </Border>
+                                        <Border Background="#dcfce7" Padding="8,4" CornerRadius="4" Margin="0,0,8,0">
+                                            <TextBlock Text="A5: 148×210mm" FontSize="10" Foreground="#16a34a"/>
+                                        </Border>
+                                        <Border Background="#fef3c7" Padding="8,4" CornerRadius="4" Margin="0,0,8,0">
+                                            <TextBlock Text="B5: 176×250mm" FontSize="10" Foreground="#d97706"/>
+                                        </Border>
+                                        <Border Background="#fce7f3" Padding="8,4" CornerRadius="4">
+                                            <TextBlock Text="Thermal: 80mm" FontSize="10" Foreground="#db2777"/>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left" Margin="0,0,0,25">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Background="#f0f9ff" Width="45" Height="45" CornerRadius="10" Margin="0,0,15,0">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource IconGlyph}" Foreground="{StaticResource SecondaryBrush}" FontSize="22"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Add New Business" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="Register a second company to manage" FontSize="12" Foreground="#64748b"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="Business Name *" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding NewCompanyName}" Height="40" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="GSTIN / VAT (Optional)" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding NewCompanyGstin}" Height="40" Margin="0,0,0,15"/>
+
+                            <TextBlock Text="Business Address" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding NewCompanyAddress}" Height="40" Margin="0,0,0,20"/>
+
+                            <Button Content="Register Business" Command="{Binding RegisterNewCompanyCommand}" 
+                                    Background="{StaticResource PrimaryBrush}" Foreground="White"
+                                    Height="45" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Backup & Restore Card -->
+                    <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Background="#dbeafe" Width="45" Height="45" CornerRadius="10" Margin="0,0,15,0">
+                                    <TextBlock Text="&#xE105;" Style="{StaticResource IconGlyph}" Foreground="{StaticResource SecondaryBrush}" FontSize="22"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Data Backup &amp; Restore" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="Manage your local database snapshots" FontSize="12" Foreground="#64748b"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="Back up your current database to a local file. We recommend doing this daily to avoid data loss." 
+                                       TextWrapping="Wrap" Margin="0,0,0,20" Foreground="#475569"/>
+
+                            <!-- Action Buttons -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <Button Grid.Column="0" Content="📦 Backup Now" 
+                                        Command="{Binding CreateBackupCommand}" 
+                                        Background="{StaticResource PrimaryBrush}" Foreground="White"
+                                        Height="48" Margin="0,0,5,0" FontWeight="Bold"/>
+                                
+                                <Button Grid.Column="1" Content="📋 View Backups" 
+                                        Command="{Binding ViewBackupsCommand}" 
+                                        Style="{StaticResource SecondaryButton}"
+                                        Height="48" Margin="5,0" FontWeight="Bold"/>
+                                
+                                <Button Grid.Column="2" Content="📂 Open Folder" 
+                                        Command="{Binding OpenBackupFolderCommand}" 
+                                        Style="{StaticResource SecondaryButton}"
+                                        Height="48" Margin="5,0,0,0" FontWeight="Bold"/>
+                            </Grid>
+
+                            <!-- Backup List -->
+                            <Border Background="#f8fafc" CornerRadius="8" Padding="15" Margin="0,0,0,15"
+                                    Visibility="{Binding ShowBackupList, Converter={StaticResource VisibilityConverter}}">
+                                <StackPanel>
+                                    <TextBlock Text="Available Backups" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,10"/>
+                                    
+                                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding AvailableBackups}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="White" CornerRadius="6" Padding="12" Margin="0,0,0,8"
+                                                            BorderThickness="1" BorderBrush="#e2e8f0">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            
+                                                            <StackPanel Grid.Column="0">
+                                                                <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="13"/>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                                    <TextBlock Text="{Binding CreatedDateFormatted}" FontSize="11" Foreground="#64748b"/>
+                                                                    <TextBlock Text=" • " FontSize="11" Foreground="#cbd5e1" Margin="5,0"/>
+                                                                    <TextBlock Text="{Binding SizeFormatted}" FontSize="11" Foreground="#64748b"/>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                            
+                                                            <Button Grid.Column="1" Content="🔄 Restore" 
+                                                                    Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding FilePath}"
+                                                                    Background="{StaticResource SuccessBrush}" Foreground="White"
+                                                                    Height="32" Padding="12,0" Margin="0,0,8,0" FontSize="11" FontWeight="SemiBold"/>
+                                                            
+                                                            <Button Grid.Column="2" Content="🗑️" 
+                                                                    Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding FilePath}"
+                                                                    Background="#fee2e2" Foreground="#dc2626"
+                                                                    Height="32" Width="32" FontSize="14"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    
+                                    <TextBlock Text="No backups found" 
+                                               Visibility="{Binding HasNoBackups, Converter={StaticResource VisibilityConverter}}"
+                                               Foreground="#94a3b8" FontStyle="Italic" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Status Message -->
+                            <Border Background="#f8fafc" Padding="15" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource BorderBrush}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7BA;" Style="{StaticResource IconGlyph}" Foreground="{StaticResource SecondaryBrush}" Margin="0,0,12,0" FontSize="18"/>
+                                    <TextBlock Text="{Binding StatusMessage}" Foreground="#1e293b" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="450" FontSize="13"/>
+                                </StackPanel>
+                            </Border>
+                            
+                            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,15,0,0" 
+                                         Visibility="{Binding IsBusy, Converter={StaticResource VisibilityConverter}}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Google Drive Cloud Backup -->
+                    <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left" Margin="0,0,0,25">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Background="#e0f2fe" Width="45" Height="45" CornerRadius="10" Margin="0,0,15,0">
+                                    <TextBlock Text="☁️" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Google Drive Backup" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="Secure encrypted backups to your Google Drive" FontSize="12" Foreground="#64748b"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Connection Status -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Connection Status" FontSize="12" Foreground="#64748b" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{Binding GoogleDriveStatus}" FontSize="14" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                
+                                <Button Grid.Column="1" Content="🔗 Connect" Command="{Binding ConnectGoogleDriveCommand}"
+                                        Background="{StaticResource PrimaryBrush}" Foreground="White"
+                                        Height="40" Padding="20,0" FontWeight="SemiBold"
+                                        Visibility="{Binding IsGoogleDriveConnected, Converter={StaticResource InverseVisibilityConverter}}"/>
+                                <Button Grid.Column="1" Content="🔌 Disconnect" Command="{Binding DisconnectGoogleDriveCommand}"
+                                        Background="#fee2e2" Foreground="#dc2626"
+                                        Height="40" Padding="20,0" FontWeight="SemiBold"
+                                        Visibility="{Binding IsGoogleDriveConnected, Converter={StaticResource VisibilityConverter}}"/>
+                            </Grid>
+
+                            <!-- Storage Quota -->
+                            <Border Background="#f0f9ff" CornerRadius="8" Padding="15" Margin="0,0,0,15"
+                                    Visibility="{Binding IsGoogleDriveConnected, Converter={StaticResource VisibilityConverter}}">
+                                <StackPanel>
+                                    <TextBlock Text="Storage Used" FontSize="12" Foreground="#64748b" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <ProgressBar Value="{Binding StorageUsedPercentage}" Maximum="100" Height="10" Margin="0,0,0,8"/>
+                                    <TextBlock Text="{Binding StorageUsedText}" FontSize="11" Foreground="#64748b"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Cloud Backup Actions -->
+                            <Grid Margin="0,0,0,15"
+                                  Visibility="{Binding IsGoogleDriveConnected, Converter={StaticResource VisibilityConverter}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <Button Grid.Column="0" Content="📤 Upload Backup" Command="{Binding UploadToGoogleDriveCommand}"
+                                        Background="{StaticResource SuccessBrush}" Foreground="White"
+                                        Height="48" Margin="0,0,5,0" FontWeight="Bold"/>
+                                <Button Grid.Column="1" Content="📥 View Cloud Backups" Command="{Binding ViewCloudBackupsCommand}"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Height="48" Margin="5,0,0,0" FontWeight="Bold"/>
+                            </Grid>
+
+                            <!-- Auto Cloud Backup Settings -->
+                            <Border Background="#fef3c7" CornerRadius="8" Padding="15"
+                                    Visibility="{Binding IsGoogleDriveConnected, Converter={StaticResource VisibilityConverter}}">
+                                <StackPanel>
+                                    <CheckBox Content="Enable automatic cloud backup" IsChecked="{Binding IsAutoCloudBackupEnabled}"
+                                              FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                    <StackPanel Orientation="Horizontal" 
+                                                Visibility="{Binding IsAutoCloudBackupEnabled, Converter={StaticResource VisibilityConverter}}">
+                                        <TextBlock Text="Backup every" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="13"/>
+                                        <ComboBox SelectedItem="{Binding AutoCloudBackupInterval}" Width="120" Height="35">
+                                            <ComboBoxItem Content="6 hours"/>
+                                            <ComboBoxItem Content="12 hours"/>
+                                            <ComboBoxItem Content="24 hours"/>
+                                            <ComboBoxItem Content="7 days"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Help Info -->
+                    <StackPanel Margin="0,25,0,0">
+                        <TextBlock Text="Note: Backups are stored in your Documents folder under OfflineAccounting/Backups." 
+                                   Margin="0,0,0,5" FontSize="12" Foreground="#94a3b8" FontStyle="Italic"/>
+                        <TextBlock Text="Switching companies will update the active session instantly across all views." 
+                                   Margin="0,0,0,0" FontSize="12" Foreground="#94a3b8" FontStyle="Italic"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,183 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.TransactionHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid Background="#f8fafc">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="Auto"/> <!-- Filters -->
+            <RowDefinition Height="*"/>    <!-- Grid -->
+            <RowDefinition Height="Auto"/> <!-- Summary -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="30,20" Background="White" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="Transaction History" FontSize="28" FontWeight="Bold" Foreground="#0f172a"/>
+                    <TextBlock Text="Search and manage all payment receipts and disbursements" FontSize="14" Foreground="#64748b" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Button Command="{Binding RefreshAsyncCommand}" Padding="15,10" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SecondaryButton}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Refresh"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Filters Section -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="30,20,30,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.5*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Search Box -->
+                <StackPanel Grid.Column="0" Margin="0,0,15,0">
+                    <TextBlock Text="Search" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="40" ToolTip="Search by remarks or party name"/>
+                </StackPanel>
+
+                <!-- From Date -->
+                <StackPanel Grid.Column="1" Margin="0,0,15,0">
+                    <TextBlock Text="From" Style="{StaticResource LabelStyle}"/>
+                    <DatePicker SelectedDate="{Binding FromDate}" Height="40"/>
+                </StackPanel>
+
+                <!-- To Date -->
+                <StackPanel Grid.Column="2" Margin="0,0,15,0">
+                    <TextBlock Text="To" Style="{StaticResource LabelStyle}"/>
+                    <DatePicker SelectedDate="{Binding ToDate}" Height="40"/>
+                </StackPanel>
+
+                <!-- Party Filter -->
+                <StackPanel Grid.Column="3" Margin="0,0,15,0">
+                    <TextBlock Text="Party" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedPartyFilter}" DisplayMemberPath="Name" Height="40" IsEditable="True"/>
+                </StackPanel>
+
+                <!-- Type Filter -->
+                <StackPanel Grid.Column="4" Margin="0,0,15,0">
+                    <TextBlock Text="Type" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding SelectedTypeFilter}" Height="40"/>
+                </StackPanel>
+
+                <!-- Mode Filter -->
+                <StackPanel Grid.Column="5" Margin="0,0,15,0">
+                    <TextBlock Text="Mode" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox ItemsSource="{Binding ModeFilters}" SelectedItem="{Binding SelectedModeFilter}" Height="40"/>
+                </StackPanel>
+
+                <!-- Clear Button -->
+                <Button Grid.Column="6" Command="{Binding ClearFiltersCommand}" Content="Clear" VerticalAlignment="Bottom" Height="40" Padding="15,0" Style="{StaticResource SecondaryButton}"/>
+            </Grid>
+        </Border>
+
+        <!-- Data Grid -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="30,20,30,0">
+            <DataGrid ItemsSource="{Binding FilteredPayments}" 
+                      SelectedItem="{Binding SelectedPayment}"
+                      AutoGenerateColumns="False" 
+                      IsReadOnly="True" 
+                      BorderThickness="0"
+                      CanUserAddRows="False"
+                      SelectionMode="Single"
+                      RowHeight="45">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat='dd-MMM-yyyy'}" Width="110"/>
+                    <DataGridTemplateColumn Header="Type" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="4" Padding="8,4" HorizontalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Type}" Value="Receipt">
+                                                    <Setter Property="Background" Value="#dcfce7"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="Payment">
+                                                    <Setter Property="Background" Value="#fee2e2"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding Type}" FontWeight="SemiBold" FontSize="11">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Receipt">
+                                                        <Setter Property="Foreground" Value="#16a34a"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Type}" Value="Payment">
+                                                        <Setter Property="Foreground" Value="#dc2626"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Party" Binding="{Binding Party.Name}" Width="*"/>
+                    <DataGridTextColumn Header="Mode" Binding="{Binding Mode}" Width="90"/>
+                    <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat='₹ {0:N2}'}" Width="120">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontWeight" Value="Bold"/>
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Remarks" Binding="{Binding Remarks}" Width="*"/>
+                    <DataGridTemplateColumn Header="" Width="60">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.DeleteTransactionAsyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        ToolTip="Delete" Padding="8,5" Style="{StaticResource DangerButton}">
+                                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Summary Footer -->
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="30,20,30,20">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Showing " Foreground="#64748b"/>
+                    <TextBlock Text="{Binding FilteredPayments.Count}" FontWeight="Bold" Foreground="#0f172a"/>
+                    <TextBlock Text=" transactions" Foreground="#64748b"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Border Background="#dcfce7" CornerRadius="6" Padding="15,8" Margin="0,0,15,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="↓ Receipts: " Foreground="#16a34a" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding TotalReceipts, StringFormat='₹ {0:N2}'}" FontWeight="Bold" Foreground="#16a34a"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#fee2e2" CornerRadius="6" Padding="15,8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="↑ Payments: " Foreground="#dc2626" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding TotalPayments, StringFormat='₹ {0:N2}'}" FontWeight="Bold" Foreground="#dc2626"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

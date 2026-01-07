@@ -1,0 +1,153 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.AttendanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid Background="#f8fafc">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="*"/>    <!-- Content -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="30,20" Background="White" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="📅 Attendance Management" FontSize="28" FontWeight="Bold" Foreground="#0f172a"/>
+                    <TextBlock Text="Track daily staff attendance and working hours" FontSize="14" Foreground="#64748b" Margin="0,5,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Command="{Binding MarkAllPresentAsyncCommand}" Content="Mark All Present" Padding="15,10" Margin="0,0,10,0" Style="{StaticResource SecondaryButton}"/>
+                    <Button Command="{Binding MarkAttendanceAsyncCommand}" Content="Save Attendance" Padding="20,10" Style="{StaticResource SuccessButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="30,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Mark Attendance Form -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,20,0" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Mark Attendance" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Date" Style="{StaticResource LabelStyle}"/>
+                    <DatePicker SelectedDate="{Binding SelectedDate}" Height="42" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Staff Member" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox ItemsSource="{Binding StaffList}" 
+                              SelectedItem="{Binding SelectedStaff}" 
+                              DisplayMemberPath="Name"
+                              Height="42" Margin="0,0,0,15"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Check In" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding CheckInTime}" Height="42" Margin="0,0,0,15"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Check Out" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding CheckOutTime}" Height="42" Margin="0,0,0,15"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Status" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox ItemsSource="{Binding StatusOptions}" 
+                              SelectedItem="{Binding SelectedStatus}"
+                              Height="42" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Notes" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Text="{Binding Notes}" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,20"/>
+
+                    <Button Command="{Binding MarkAttendanceAsyncCommand}" Content="Mark Attendance" Height="45" Style="{StaticResource SuccessButton}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Attendance Records -->
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <TextBlock Text="Attendance for " FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding SelectedDate, StringFormat='dd MMM yyyy'}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource SecondaryBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding AttendanceRecords}" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Staff" Binding="{Binding Staff.Name}" Width="*"/>
+                            <DataGridTextColumn Header="Check In" Binding="{Binding CheckIn, StringFormat='hh\\:mm'}" Width="80"/>
+                            <DataGridTextColumn Header="Check Out" Binding="{Binding CheckOut, StringFormat='hh\\:mm'}" Width="80"/>
+                            <DataGridTextColumn Header="Hours" Binding="{Binding WorkingHours, StringFormat='N1'}" Width="60">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Status" Width="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="10" Padding="8,4" HorizontalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#f1f5f9"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Present">
+                                                            <Setter Property="Background" Value="#dcfce7"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Absent">
+                                                            <Setter Property="Background" Value="#fee2e2"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Leave">
+                                                            <Setter Property="Background" Value="#fef3c7"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#64748b"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Present">
+                                                                <Setter Property="Foreground" Value="#16a34a"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Absent">
+                                                                <Setter Property="Foreground" Value="#dc2626"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Leave">
+                                                                <Setter Property="Foreground" Value="#d97706"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,243 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.GstReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1000">
+    <Grid Background="#f8fafc">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="*"/>    <!-- Content -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="30,20" Background="White" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="GST Returns" FontSize="28" FontWeight="Bold" Foreground="#0f172a"/>
+                    <TextBlock Text="Generate GSTR-1 and GSTR-3B reports" FontSize="14" Foreground="#64748b" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Border Padding="30">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="350"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Report Options -->
+                    <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                        <!-- Report Type Selection -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Select Report Type" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <RadioButton Grid.Column="0" GroupName="ReportType" IsChecked="{Binding IsGstr1Selected}" Margin="0,0,10,0">
+                                        <Border Background="{Binding IsGstr1Selected, Converter={x:Null}}" CornerRadius="8" Padding="20" BorderBrush="#3b82f6" BorderThickness="2">
+                                            <StackPanel>
+                                                <TextBlock Text="GSTR-1" FontSize="18" FontWeight="Bold"/>
+                                                <TextBlock Text="Outward Supplies" FontSize="12" Foreground="#64748b"/>
+                                                <TextBlock Text="Details of all sales invoices" FontSize="10" Foreground="#94a3b8" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </RadioButton>
+
+                                    <RadioButton Grid.Column="1" GroupName="ReportType" IsChecked="{Binding IsGstr3BSelected}">
+                                        <Border CornerRadius="8" Padding="20" BorderBrush="#10b981" BorderThickness="2">
+                                            <StackPanel>
+                                                <TextBlock Text="GSTR-3B" FontSize="18" FontWeight="Bold"/>
+                                                <TextBlock Text="Summary Return" FontSize="12" Foreground="#64748b"/>
+                                                <TextBlock Text="Monthly summary with ITC" FontSize="10" Foreground="#94a3b8" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </RadioButton>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Date Range -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Select Period" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="From Date" FontSize="12" Margin="0,0,0,5"/>
+                                        <DatePicker SelectedDate="{Binding FromDate}" Height="40"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="To Date" FontSize="12" Margin="0,0,0,5"/>
+                                        <DatePicker SelectedDate="{Binding ToDate}" Height="40"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Quick Select Quarter:" FontSize="12" Margin="0,10,0,8"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Q1 (Apr-Jun)" Padding="15,8" Margin="0,0,10,0" 
+                                            Command="{Binding SelectQuarterCommand}" CommandParameter="Q1"/>
+                                    <Button Content="Q2 (Jul-Sep)" Padding="15,8" Margin="0,0,10,0"
+                                            Command="{Binding SelectQuarterCommand}" CommandParameter="Q2"/>
+                                    <Button Content="Q3 (Oct-Dec)" Padding="15,8" Margin="0,0,10,0"
+                                            Command="{Binding SelectQuarterCommand}" CommandParameter="Q3"/>
+                                    <Button Content="Q4 (Jan-Mar)" Padding="15,8"
+                                            Command="{Binding SelectQuarterCommand}" CommandParameter="Q4"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- GSTR-1 Results -->
+                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsGstr1Selected, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <StackPanel>
+                                <TextBlock Text="GSTR-1 Summary" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Background="#dbeafe" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                        <StackPanel>
+                                            <TextBlock Text="B2B Supplies" FontSize="12" Foreground="#1e40af"/>
+                                            <TextBlock Text="{Binding Gstr1Report.B2BSupplies.Count, FallbackValue=0}" FontSize="24" FontWeight="Bold" Foreground="#1d4ed8"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="1" Background="#dcfce7" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Total Invoices" FontSize="12" Foreground="#166534"/>
+                                            <TextBlock Text="{Binding Gstr1Report.TotalInvoices, FallbackValue=0}" FontSize="24" FontWeight="Bold" Foreground="#16a34a"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="2" Background="#fef3c7" CornerRadius="8" Padding="15">
+                                        <StackPanel>
+                                            <TextBlock Text="Total Tax" FontSize="12" Foreground="#92400e"/>
+                                            <TextBlock Text="{Binding Gstr1Report.TotalTax, StringFormat='₹{0:N0}', FallbackValue='₹0'}" FontSize="24" FontWeight="Bold" Foreground="#d97706"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- GSTR-3B Results -->
+                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsGstr3BSelected, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <StackPanel>
+                                <TextBlock Text="GSTR-3B Summary" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Background="#fee2e2" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Output Tax" FontSize="12" Foreground="#991b1b"/>
+                                            <TextBlock FontSize="24" FontWeight="Bold" Foreground="#dc2626">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="₹{0:N0}">
+                                                        <Binding Path="Gstr3BReport.OutwardCGST" FallbackValue="0"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="1" Background="#dcfce7" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Input Tax Credit" FontSize="12" Foreground="#166534"/>
+                                            <TextBlock FontSize="24" FontWeight="Bold" Foreground="#16a34a">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="₹{0:N0}">
+                                                        <Binding Path="Gstr3BReport.ITCCGST" FallbackValue="0"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="2" Background="#dbeafe" CornerRadius="8" Padding="15">
+                                        <StackPanel>
+                                            <TextBlock Text="Net Payable" FontSize="12" Foreground="#1e40af"/>
+                                            <TextBlock Text="{Binding Gstr3BReport.TotalTaxPayable, StringFormat='₹{0:N0}', FallbackValue='₹0'}" FontSize="24" FontWeight="Bold" Foreground="#1d4ed8"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right: Actions -->
+                    <StackPanel Grid.Column="1">
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Generate Report" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Button Command="{Binding GenerateReportAsyncCommand}" Style="{StaticResource SuccessButton}" 
+                                        Height="50" FontSize="16">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE160;" FontFamily="{StaticResource IconFont}" FontSize="20" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Generate Report" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Export Options" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                
+                                <Button Command="{Binding ExportToExcelAsyncCommand}" Margin="0,0,0,10" Height="45"
+                                        Style="{StaticResource AccentButton}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE9F9;" FontFamily="{StaticResource IconFont}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Export to Excel (CSV)" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                
+                                <Button Command="{Binding ExportToJsonAsyncCommand}" Height="45" 
+                                        Visibility="{Binding IsGstr1Selected, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE130;" FontFamily="{StaticResource IconFont}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Export JSON for GST Portal" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <TextBlock Text="Note: JSON export can be uploaded directly to the GST portal." 
+                                           FontSize="11" Foreground="#64748b" TextWrapping="Wrap" Margin="0,15,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quick Info -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" Background="#f0fdf4">
+                            <StackPanel>
+                                <TextBlock Text="📋 Filing Deadlines" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <TextBlock Text="GSTR-1: 11th of next month" FontSize="12" Foreground="#166534"/>
+                                <TextBlock Text="GSTR-3B: 20th of next month" FontSize="12" Foreground="#166534"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,194 @@
+<UserControl x:Class="OfflineAccounting.WPF.Views.UserRolesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid Background="#f8fafc">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header -->
+            <RowDefinition Height="*"/>    <!-- Content -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="30,20" Background="White" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="User Roles Management" FontSize="28" FontWeight="Bold" Foreground="#0f172a"/>
+                    <TextBlock Text="Create, edit, and manage user roles with granular permissions" FontSize="14" Foreground="#64748b" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Button Command="{Binding SavePermissionsAsyncCommand}" Content="Save Changes" HorizontalAlignment="Right" VerticalAlignment="Center" 
+                        Padding="25,12" FontSize="15" FontWeight="Bold" Style="{StaticResource SuccessButton}"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="30">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Panel: Roles List -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,20,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Roles" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" 
+                             BorderThickness="0" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,10" Margin="0,2" CornerRadius="8" x:Name="itemBorder">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- Role Icon -->
+                                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Margin="0,0,12,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#dbeafe"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSystemRole}" Value="True">
+                                                            <Setter Property="Background" Value="#fef3c7"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}" FontSize="16" 
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#2563eb"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSystemRole}" Value="True">
+                                                                <Setter Property="Foreground" Value="#d97706"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                        
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
+                                            <TextBlock Text="{Binding Description}" FontSize="11" Foreground="#64748b" 
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                                        </StackPanel>
+                                        
+                                        <!-- System Badge -->
+                                        <Border Grid.Column="2" Background="#fef3c7" CornerRadius="4" Padding="6,2" 
+                                                Visibility="{Binding IsSystemRole, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="System" FontSize="9" Foreground="#92400e" FontWeight="Bold"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Create New Role -->
+                    <StackPanel Grid.Row="2" Margin="0,15,0,0">
+                        <TextBlock Text="Create New Role" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBox Text="{Binding NewRoleName, UpdateSourceTrigger=PropertyChanged}" 
+                                 Height="35" Margin="0,0,0,8" Tag="Role name..."/>
+                        <TextBox Text="{Binding NewRoleDescription, UpdateSourceTrigger=PropertyChanged}" 
+                                 Height="35" Margin="0,0,0,8" Tag="Description..."/>
+                        <Button Command="{Binding CreateRoleAsyncCommand}" Content="Create Role" Height="38" 
+                                FontWeight="Bold" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Right Panel: Permissions Matrix -->
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock FontSize="18" FontWeight="Bold">
+                                <Run Text="Permissions for: "/>
+                                <Run Text="{Binding SelectedRole.Name, FallbackValue='Select a Role'}" Foreground="#2563eb"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding SelectedRole.Description}" FontSize="13" Foreground="#64748b" Margin="0,5,0,0"/>
+                        </StackPanel>
+                        <Button Command="{Binding DeleteRoleAsyncCommand}" HorizontalAlignment="Right" 
+                                Style="{StaticResource DangerButton}" Padding="15,8"
+                                Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Delete Role"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Permission Grid -->
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding PermissionMatrix}" AutoGenerateColumns="False" 
+                              CanUserAddRows="False" CanUserDeleteRows="False"
+                              BorderThickness="1" BorderBrush="#e2e8f0" RowHeight="45" 
+                              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#f1f5f9"
+                              Background="White">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#f8fafc"/>
+                                <Setter Property="Foreground" Value="#475569"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                                <Setter Property="Padding" Value="15,12"/>
+                                <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                                <Setter Property="BorderBrush" Value="#e2e8f0"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="150" IsReadOnly="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Padding" Value="10,0"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridCheckBoxColumn Header="View" Binding="{Binding CanView, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                            <DataGridCheckBoxColumn Header="Create" Binding="{Binding CanCreate, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                            <DataGridCheckBoxColumn Header="Edit" Binding="{Binding CanEdit, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                            <DataGridCheckBoxColumn Header="Delete" Binding="{Binding CanDelete, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                            <DataGridCheckBoxColumn Header="Export" Binding="{Binding CanExport, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Actions -->
+                    <Grid Grid.Row="2" Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" Foreground="#64748b" VerticalAlignment="Center"/>
+
+                        <Button Grid.Column="1" Command="{Binding ResetPermissionsCommand}" Content="Reset" 
+                                Style="{StaticResource SecondaryButton}" Padding="20,10" Margin="0,0,10,0"/>
+                        <Button Grid.Column="2" Command="{Binding SavePermissionsAsyncCommand}" Content="Save Permissions" 
+                                Style="{StaticResource SuccessButton}" Padding="20,10" FontWeight="Bold"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
