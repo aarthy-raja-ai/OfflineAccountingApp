@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -75,7 +76,19 @@ namespace OfflineAccounting.WPF.ViewModels
             _userContext = userContext;
 
             CreateNewCreditNote();
-            _ = LoadDataAsync();
+            InitializeAsync();
+        }
+
+        private async void InitializeAsync()
+        {
+            try
+            {
+                await LoadDataAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void CreateNewCreditNote()
@@ -96,7 +109,7 @@ namespace OfflineAccounting.WPF.ViewModels
         private async Task LoadDataAsync()
         {
             var parties = await _partyRepository.GetAllAsync();
-            Parties = new ObservableCollection<Party>(parties.Where(p => p.Type == "Customer"));
+            Parties = new ObservableCollection<Party>(parties.Where(p => p.Type == Constants.PartyTypes.Customer));
 
             var items = await _itemRepository.GetAllAsync();
             Items = new ObservableCollection<Item>(items);
@@ -109,7 +122,7 @@ namespace OfflineAccounting.WPF.ViewModels
         {
             if (value != null)
             {
-                _ = LoadPartyInvoicesAsync(value.Id);
+                LoadPartyInvoicesAsync(value.Id);
             }
             else
             {
@@ -117,10 +130,17 @@ namespace OfflineAccounting.WPF.ViewModels
             }
         }
 
-        private async Task LoadPartyInvoicesAsync(int partyId)
+        private async void LoadPartyInvoicesAsync(int partyId)
         {
-            var invoices = await _invoiceRepository.GetByPartyIdAsync(partyId);
-            PartyInvoices = new ObservableCollection<Invoice>(invoices);
+            try
+            {
+                var invoices = await _invoiceRepository.GetByPartyIdAsync(partyId);
+                PartyInvoices = new ObservableCollection<Invoice>(invoices);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading invoices: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         partial void OnSelectedInvoiceChanged(Invoice? value)

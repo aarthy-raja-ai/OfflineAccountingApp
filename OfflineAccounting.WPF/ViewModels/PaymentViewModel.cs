@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
@@ -85,10 +86,10 @@ namespace OfflineAccounting.WPF.ViewModels
             _auditService = auditService;
 
             CreateNewPayment();
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             try
             {
@@ -105,8 +106,8 @@ namespace OfflineAccounting.WPF.ViewModels
             CurrentPayment = new Payment
             {
                 Date = DateTime.Now,
-                Type = "Receipt", // Default to Money In
-                Mode = "Cash"
+                Type = Constants.PaymentTypes.Receipt, // Default to Money In
+                Mode = Constants.PaymentModes.Cash
             };
             SelectedParty = null;
         }
@@ -181,7 +182,7 @@ namespace OfflineAccounting.WPF.ViewModels
                 await _accountingService.PostPaymentAsync(CurrentPayment);
 
                 // Update General Party Balance
-                if (CurrentPayment.Type == "Receipt")
+                if (CurrentPayment.Type == Constants.PaymentTypes.Receipt)
                 {
                     SelectedParty.CurrentBalance -= CurrentPayment.Amount;
                 }

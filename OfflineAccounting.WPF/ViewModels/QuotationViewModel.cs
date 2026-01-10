@@ -70,10 +70,10 @@ namespace OfflineAccounting.WPF.ViewModels
 
             QuotationItems = new ObservableCollection<QuotationItem>();
             CreateNewQuotation();
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             try
             {

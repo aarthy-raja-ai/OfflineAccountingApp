@@ -82,80 +82,204 @@
                     </StackPanel>
                     
                     <!-- Title -->
-                    <TextBlock Text="Print Preview" FontSize="14" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TitleTextBlock" Text="Document Print / Export" FontSize="14" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     
-                    <!-- Zoom and Action Buttons -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0">
-                        <Button Content="Fit to Window" Click="FitToWindow_Click" Padding="12,6" Margin="0,0,8,0" Background="White" Foreground="{StaticResource PrimaryBrush}" BorderThickness="0" FontSize="12" FontWeight="SemiBold" Cursor="Hand">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Opacity" Value="0.9"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        
-                        <Button Content="100%" Click="Zoom100_Click" Padding="12,6" Margin="0,0,8,0" Background="White" Foreground="{StaticResource PrimaryBrush}" BorderThickness="0" FontSize="12" FontWeight="SemiBold" Cursor="Hand">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Opacity" Value="0.9"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        
-                        <Button Content="🖨️ Print" Click="Print_Click" Padding="15,6" Background="White" Foreground="{StaticResource PrimaryBrush}" BorderThickness="0" FontSize="12" FontWeight="Bold" Cursor="Hand">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Opacity" Value="0.9"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                    </StackPanel>
+                    <!-- Close Button - Right Side -->
+                    <Button Click="CloseButton_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0"
+                            Background="#f43f5e" Foreground="White" BorderThickness="0" FontSize="12" FontWeight="Bold" Cursor="Hand" Padding="15,8">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="✕" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="Close" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                 </Grid>
             </Border>
             
-            <!-- Document Viewer -->
-            <Border Grid.Row="1" Background="#f8fafc" CornerRadius="0,0,12,12">
-                <DocumentViewer x:Name="docViewer" Background="Transparent"/>
-            </Border>
+            <!-- Main Content: Options Panel + Document Preview -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="280"/> <!-- Left Options Panel -->
+                    <ColumnDefinition Width="*"/>  <!-- Document Preview -->
+                </Grid.ColumnDefinitions>
+                
+                <!-- Left Options Panel -->
+                <Border Grid.Column="0" Background="#f8fafc" BorderThickness="0,0,1,0" BorderBrush="#e2e8f0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="20">
+                            
+                            <!-- Printer Icon -->
+                            <Border Background="{StaticResource PrimaryBrush}" Width="60" Height="60" CornerRadius="12" HorizontalAlignment="Left" Margin="0,0,0,20">
+                                <TextBlock Text="🖨️" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            
+                            <!-- Copies -->
+                            <TextBlock Text="Copies" FontSize="12" FontWeight="SemiBold" Foreground="#64748b" Margin="0,0,0,8"/>
+                            <Border Background="White" BorderBrush="#e2e8f0" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,0,20">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Content="-" Grid.Column="0" Click="DecreaseCopies_Click" Width="28" Height="28" Background="#f1f5f9" BorderThickness="0" FontWeight="Bold" Cursor="Hand"/>
+                                    <TextBox x:Name="CopiesTextBox" Grid.Column="1" Text="1" TextAlignment="Center" BorderThickness="0" VerticalContentAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
+                                    <Button Content="+" Grid.Column="2" Click="IncreaseCopies_Click" Width="28" Height="28" Background="#f1f5f9" BorderThickness="0" FontWeight="Bold" Cursor="Hand"/>
+                                </Grid>
+                            </Border>
+                            
+                            <!-- Available Printers -->
+                            <TextBlock Text="Available Printers" FontSize="12" FontWeight="SemiBold" Foreground="#64748b" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="PrinterComboBox" Height="36" Margin="0,0,0,20">
+                                <ComboBoxItem Content="Microsoft Print to PDF" IsSelected="True"/>
+                                <ComboBoxItem Content="OneNote (Desktop)"/>
+                                <ComboBoxItem Content="XPS Document Writer"/>
+                            </ComboBox>
+                            
+                            <!-- Templates -->
+                            <TextBlock Text="Templates" FontSize="12" FontWeight="SemiBold" Foreground="#64748b" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="TemplateComboBox" Height="36" Margin="0,0,0,20">
+                                <ComboBoxItem Content="A5 Classic Style 1" IsSelected="True"/>
+                                <ComboBoxItem Content="A4 Modern Template"/>
+                                <ComboBoxItem Content="Thermal 80mm"/>
+                            </ComboBox>
+                            
+                            <!-- Print Type -->
+                            <TextBlock Text="Print Type" FontSize="12" FontWeight="SemiBold" Foreground="#64748b" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="PrintTypeComboBox" Height="36" Margin="0,0,0,25">
+                                <ComboBoxItem Content="Original" IsSelected="True"/>
+                                <ComboBoxItem Content="Duplicate"/>
+                                <ComboBoxItem Content="Triplicate"/>
+                            </ComboBox>
+                            
+                            <!-- Share Buttons -->
+                            <TextBlock Text="Share" FontSize="12" FontWeight="SemiBold" Foreground="#64748b" Margin="0,0,0,12"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <!-- PDF -->
+                                <Button Click="SaveAsPdf_Click" Width="48" Height="48" Margin="0,0,10,0" Cursor="Hand" ToolTip="Save as PDF">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="#ef4444" CornerRadius="8">
+                                                            <TextBlock Text="PDF" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                
+                                <!-- Email -->
+                                <Button Click="SendEmail_Click" Width="48" Height="48" Margin="0,0,10,0" Cursor="Hand" ToolTip="Send via Email">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="#3b82f6" CornerRadius="8">
+                                                            <TextBlock Text="📧" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                
+                                <!-- SMS -->
+                                <Button Width="48" Height="48" Margin="0,0,10,0" Cursor="Hand" ToolTip="Send via SMS">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="#22c55e" CornerRadius="8">
+                                                            <TextBlock Text="💬" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                
+                                <!-- WhatsApp -->
+                                <Button Click="SendWhatsApp_Click" Width="48" Height="48" Cursor="Hand" ToolTip="Send via WhatsApp">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="#25d366" CornerRadius="8">
+                                                            <TextBlock Text="📱" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                            
+                            <!-- Print Button -->
+                            <Button Click="Print_Click" Height="45" Cursor="Hand" Margin="0,10,0,0">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{StaticResource PrimaryGradient}" CornerRadius="8">
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock Text="🖨️" FontSize="16" Margin="0,0,8,0"/>
+                                                            <TextBlock Text="Print Document" Foreground="White" FontSize="14" FontWeight="Bold"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            
+                            <!-- Zoom Controls -->
+                            <StackPanel Orientation="Horizontal" Margin="0,20,0,0" HorizontalAlignment="Center">
+                                <Button Content="-" Click="ZoomOut_Click" Width="32" Height="32" Background="#f1f5f9" BorderThickness="0" FontWeight="Bold" FontSize="16" Cursor="Hand" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="ZoomText" Text="100%" VerticalAlignment="Center" FontWeight="SemiBold" Width="50" TextAlignment="Center"/>
+                                <Button Content="+" Click="ZoomIn_Click" Width="32" Height="32" Background="#f1f5f9" BorderThickness="0" FontWeight="Bold" FontSize="16" Cursor="Hand" Margin="10,0,0,0"/>
+                            </StackPanel>
+                            
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+                
+                <!-- Document Preview -->
+                <Border Grid.Column="1" Background="#e2e8f0" CornerRadius="0,0,12,0">
+                    <ScrollViewer x:Name="PreviewScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <Border x:Name="DocumentBorder" Background="White" Margin="40" MinWidth="595" MinHeight="842"
+                                HorizontalAlignment="Center" VerticalAlignment="Top">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="15" Color="#000000" ShadowDepth="3" Opacity="0.15"/>
+                            </Border.Effect>
+                            <DocumentViewer x:Name="docViewer" Background="Transparent"/>
+                        </Border>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Grid>
     </Border>
 </Window>
+

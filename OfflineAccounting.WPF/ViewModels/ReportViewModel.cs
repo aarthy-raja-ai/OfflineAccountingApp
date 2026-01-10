@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -116,10 +117,10 @@ namespace OfflineAccounting.WPF.ViewModels
             FromDate = DateTime.Now.AddDays(-30);
             ToDate = DateTime.Now;
 
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             try
             {
@@ -180,12 +181,12 @@ namespace OfflineAccounting.WPF.ViewModels
                 // Invoice (Sales) = Debit (They owe us).
                 // Receipt (Payment) = Credit (They paid us).
                 
-                if (pay.Type == "Receipt")
+                if (pay.Type == Constants.PaymentTypes.Receipt)
                 {
                     items.Add(new LedgerItem
                     {
                         Date = pay.Date,
-                        Type = "Receipt",
+                        Type = Constants.PaymentTypes.Receipt,
                         Reference = pay.Mode ?? string.Empty,
                         Debit = "",
                         Credit = pay.Amount.ToString("F2")

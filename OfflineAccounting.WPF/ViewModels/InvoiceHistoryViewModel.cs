@@ -73,10 +73,10 @@ namespace OfflineAccounting.WPF.ViewModels
             ToDate = DateTime.Today;
             FromDate = DateTime.Today.AddDays(-30);
 
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             try
             {
@@ -293,5 +293,57 @@ namespace OfflineAccounting.WPF.ViewModels
                 MessageBox.Show($"Error deleting invoice: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
+        [RelayCommand]
+        public async Task RecordPaymentAsync()
+        {
+            if (SelectedInvoice == null)
+            {
+                MessageBox.Show("Please select an invoice to record a payment.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (SelectedInvoice.BalanceAmount <= 0)
+            {
+                MessageBox.Show("This invoice is already fully paid.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var dialog = new Views.PaymentDialog(SelectedInvoice.BalanceAmount);
+            dialog.ShowDialog();
+
+            if (!dialog.IsSaved) return;
+
+            decimal paymentAmount = dialog.PaymentAmount;
+
+            if (paymentAmount <= 0)
+            {
+                MessageBox.Show("Please enter a valid positive amount.", "Invalid Input", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (paymentAmount > SelectedInvoice.BalanceAmount)
+            {
+                MessageBox.Show($"Payment amount cannot exceed balance (₹{SelectedInvoice.BalanceAmount:N2}).", "Invalid Input", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                SelectedInvoice.PaidAmount += paymentAmount;
+                SelectedInvoice.BalanceAmount = SelectedInvoice.TotalAmount - SelectedInvoice.PaidAmount;
+                await _invoiceRepository.UpdateAsync(SelectedInvoice);
+                
+                ApplyFilters();
+                Views.ThemedMessageBox.ShowSuccess($"Payment of ₹{paymentAmount:N2} recorded on {dialog.PaymentDate:dd-MMM-yyyy} via {dialog.PaymentMode}.\nNew Balance: ₹{SelectedInvoice.BalanceAmount:N2}");
+            }
+            catch (Exception ex)
+            {
+                Views.ThemedMessageBox.ShowError($"Error recording payment: {ex.Message}");
+            }
+
+        }
+
     }
 }
+

@@ -153,10 +153,14 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTemplateColumn Header="Actions" Width="180">
+                        <DataGridTemplateColumn Header="Actions" Width="220">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Command="{Binding DataContext.RecordPaymentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                ToolTip="Record Payment" Padding="8,5" Margin="0,0,5,0" Style="{StaticResource SuccessButton}">
+                                            <TextBlock Text="&#xE1C9;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
+                                        </Button>
                                         <Button Command="{Binding DataContext.EditInvoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 ToolTip="Edit Invoice" Padding="8,5" Margin="0,0,5,0" Style="{StaticResource AccentButton}">
                                             <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
@@ -165,10 +169,6 @@
                                                 ToolTip="View/Print" Padding="8,5" Margin="0,0,5,0" Style="{StaticResource SecondaryButton}">
                                             <TextBlock Text="&#xE890;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
                                         </Button>
-                                         <Button Command="{Binding DataContext.ExportToPdfCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                 ToolTip="Export PDF" Padding="8,5" Margin="0,0,5,0" Style="{StaticResource SecondaryButton}">
-                                             <TextBlock Text="&#xE130;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
-                                         </Button>
                                          <Button Command="{Binding DataContext.DeleteInvoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                  ToolTip="Delete" Padding="8,5" Style="{StaticResource DangerButton}">
                                             <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
@@ -177,6 +177,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
+
                     </DataGrid.Columns>
                 </DataGrid>
 

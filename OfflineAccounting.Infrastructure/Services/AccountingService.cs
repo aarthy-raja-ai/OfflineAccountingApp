@@ -20,6 +20,11 @@ namespace OfflineAccounting.Infrastructure.Services
 
         public async Task PostInvoiceAsync(Invoice invoice)
         {
+            if (invoice.Party == null)
+            {
+                throw new ArgumentException("Invoice.Party cannot be null when posting to accounting");
+            }
+
             var transaction = new AccountingTransaction
             {
                 Date = invoice.Date,
@@ -72,6 +77,11 @@ namespace OfflineAccounting.Infrastructure.Services
 
         public async Task PostPaymentAsync(Payment payment)
         {
+            if (payment.Party == null)
+            {
+                throw new ArgumentException("Payment.Party cannot be null when posting to accounting");
+            }
+
             var transaction = new AccountingTransaction
             {
                 Date = payment.Date,
@@ -108,6 +118,11 @@ namespace OfflineAccounting.Infrastructure.Services
 
         public async Task PostPurchaseAsync(Purchase purchase)
         {
+            if (purchase.Party == null)
+            {
+                throw new ArgumentException("Purchase.Party cannot be null when posting to accounting");
+            }
+
             var transaction = new AccountingTransaction
             {
                 Date = purchase.Date,

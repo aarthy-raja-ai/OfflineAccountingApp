@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -70,6 +71,19 @@ namespace OfflineAccounting.WPF.ViewModels
         [ObservableProperty]
         private ObservableCollection<Item> _filteredItems = new();
 
+        [ObservableProperty]
+        private string _partySearchText = string.Empty;
+
+        public decimal CurrentAddAmount 
+        {
+            get
+            {
+                if (SelectedItemToAdd == null) return 0;
+                decimal rate = SelectedItemToAdd.SalePrice;
+                return AddQuantity * rate;
+            }
+        }
+
         // Computed properties for UI bindings
         public decimal SubTotal => CurrentInvoice?.Items?.Sum(i => i.Rate * i.Quantity) ?? 0;
         public decimal TotalDiscount => CurrentInvoice?.Items?.Sum(i => i.Discount) ?? 0;
@@ -111,7 +125,10 @@ namespace OfflineAccounting.WPF.ViewModels
                 ProductSearchText = value.Name ?? string.Empty;
                 ShowProductSuggestions = false;
             }
+            OnPropertyChanged(nameof(CurrentAddAmount));
         }
+
+        partial void OnAddQuantityChanged(decimal value) => OnPropertyChanged(nameof(CurrentAddAmount));
 
         public InvoiceViewModel(
             IInvoiceRepository invoiceRepository, 
@@ -140,7 +157,20 @@ namespace OfflineAccounting.WPF.ViewModels
 
             InvoiceItems = new ObservableCollection<InvoiceItem>();
             CreateNewInvoice();
-            _ = LoadMasterDataAsync();
+            InitializeAsync();
+        }
+
+        private async void InitializeAsync()
+        {
+            try
+            {
+                await LoadMasterDataAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to load data: {ex.Message}", "Initialization Error", 
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         partial void OnPaidAmountChanged(decimal value)
@@ -158,7 +188,7 @@ namespace OfflineAccounting.WPF.ViewModels
             CurrentInvoice = new Invoice
             {
                 Date = DateTime.Now,
-                PaymentMode = "Cash"
+                PaymentMode = Constants.PaymentModes.Cash
             };
             PaidAmount = 0;
             InvoiceItems.Clear();
@@ -301,8 +331,32 @@ namespace OfflineAccounting.WPF.ViewModels
 
         private void SubscribeToItemChanges(InvoiceItem item)
         {
-            // Placeholder for real-time tax calculation subscription
-            // This method hooks up property change notifications for live updates
+            item.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName is nameof(InvoiceItem.Quantity) or nameof(InvoiceItem.Rate) or nameof(InvoiceItem.Discount))
+                {
+                    RecalculateItemTax(item);
+                    UpdateTotals();
+                }
+            };
+        }
+
+        private void RecalculateItemTax(InvoiceItem item)
+        {
+            if (SelectedParty == null) return;
+            
+            var baseAmount = (item.Quantity * item.Rate) - item.Discount;
+            var gst = _gstService.CalculateGst(
+                baseAmount,
+                item.TaxRate,
+                _userContext.ActiveCompany?.State ?? "TN",
+                SelectedParty?.State ?? "TN");
+            
+            item.CGST = gst.cgst;
+            item.SGST = gst.sgst;
+            item.IGST = gst.igst;
+            item.TaxAmount = gst.totalTax;
+            item.Total = baseAmount + gst.totalTax;
         }
 
         private void UpdateTotals()
@@ -333,13 +387,50 @@ namespace OfflineAccounting.WPF.ViewModels
         }
 
         [RelayCommand]
+        public async Task QuickAddPartyAsync()
+        {
+            if (string.IsNullOrWhiteSpace(PartySearchText))
+            {
+                MessageBox.Show("Please enter a party name to add.");
+                return;
+            }
+
+            var newParty = new Party
+            {
+                Name = PartySearchText,
+                Type = Constants.PartyTypes.Customer,
+                CompanyId = _userContext.ActiveCompany!.Id,
+                State = _userContext.ActiveCompany?.State ?? "Tamil Nadu"
+            };
+
+            await _partyRepository.AddAsync(newParty);
+            await LoadMasterDataAsync();
+            SelectedParty = Parties.FirstOrDefault(p => p.Name == newParty.Name);
+            
+            MessageBox.Show($"Party '{newParty.Name}' added successfully!");
+        }
+
+        [RelayCommand]
         public async Task SaveInvoiceAsync()
         {
             if (SelectedParty == null)
             {
-                MessageBox.Show("Please select a Party.");
-                return;
+                if (!string.IsNullOrWhiteSpace(PartySearchText))
+                {
+                    var result = MessageBox.Show($"Party '{PartySearchText}' not found. Do you want to add it as a new customer?", "Quick Add", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    if (result == MessageBoxResult.Yes)
+                    {
+                        await QuickAddPartyAsync();
+                    }
+                    else return;
+                }
+                else
+                {
+                    MessageBox.Show("Please select a Party.");
+                    return;
+                }
             }
+            
             if (InvoiceItems.Count == 0)
             {
                 MessageBox.Show("Please add items.");
@@ -418,7 +509,7 @@ namespace OfflineAccounting.WPF.ViewModels
                     {
                         existingPayment.Amount = CurrentInvoice.PaidAmount;
                         existingPayment.Date = CurrentInvoice.Date;
-                        existingPayment.Mode = CurrentInvoice.PaymentMode ?? "Cash";
+                        existingPayment.Mode = CurrentInvoice.PaymentMode ?? Constants.PaymentModes.Cash;
                         await _paymentRepository.UpdateAsync(existingPayment);
                     }
                     else
@@ -429,8 +520,8 @@ namespace OfflineAccounting.WPF.ViewModels
                             PartyId = CurrentInvoice.PartyId,
                             InvoiceId = CurrentInvoice.Id,
                             Amount = CurrentInvoice.PaidAmount,
-                            Mode = CurrentInvoice.PaymentMode ?? "Cash",
-                            Type = "Receipt",
+                            Mode = CurrentInvoice.PaymentMode ?? Constants.PaymentModes.Cash,
+                            Type = Constants.PaymentTypes.Receipt,
                             CompanyId = CurrentInvoice.CompanyId,
                             Remarks = $"Payment for Invoice {CurrentInvoice.InvoiceNumber}"
                         };

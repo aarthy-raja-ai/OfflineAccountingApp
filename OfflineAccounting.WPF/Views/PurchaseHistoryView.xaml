@@ -69,10 +69,38 @@
                     <DataGridTextColumn Header="Bill Number" Binding="{Binding PurchaseNumber}" Width="120"/>
                     <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat='dd-MMM-yyyy'}" Width="110"/>
                     <DataGridTextColumn Header="Supplier" Binding="{Binding Party.Name}" Width="*"/>
-                    <DataGridTextColumn Header="Total Amount" Binding="{Binding TotalAmount, StringFormat='₹ {0:N2}'}" Width="150"/>
-                    <DataGridTextColumn Header="Paid" Binding="{Binding PaidAmount, StringFormat='₹ {0:N2}'}" Width="120"/>
-                    <DataGridTextColumn Header="Balance" Binding="{Binding BalanceAmount, StringFormat='₹ {0:N2}'}" Width="120"/>
+                    <DataGridTextColumn Header="Total Amount" Binding="{Binding TotalAmount, StringFormat='₹ {0:N2}'}" Width="120"/>
+                    <DataGridTextColumn Header="Paid" Binding="{Binding PaidAmount, StringFormat='₹ {0:N2}'}" Width="100">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#16a34a"/>
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Balance" Binding="{Binding BalanceAmount, StringFormat='₹ {0:N2}'}" Width="100">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#ef4444"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTemplateColumn Header="Actions" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.RecordPaymentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        ToolTip="Record Payment" Padding="8,5" Style="{StaticResource SuccessButton}">
+                                    <TextBlock Text="&#xE1C9;" FontFamily="{StaticResource IconFont}" FontSize="14"/>
+                                </Button>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
+
             </DataGrid>
         </Border>
     </Grid>

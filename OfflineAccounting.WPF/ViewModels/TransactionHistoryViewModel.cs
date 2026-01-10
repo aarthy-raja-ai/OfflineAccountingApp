@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -56,15 +57,9 @@ namespace OfflineAccounting.WPF.ViewModels
         [ObservableProperty]
         private decimal _totalPayments;
 
-        public ObservableCollection<string> TypeFilters { get; } = new()
-        {
-            "All", "Receipt", "Payment"
-        };
+        public ObservableCollection<string> TypeFilters { get; } = new(new[] { "All" }.Concat(Constants.PaymentTypes.All));
 
-        public ObservableCollection<string> ModeFilters { get; } = new()
-        {
-            "All", "Cash", "Bank", "Credit", "UPI", "Cheque"
-        };
+        public ObservableCollection<string> ModeFilters { get; } = new(new[] { "All" }.Concat(Constants.PaymentModes.All));
 
         public TransactionHistoryViewModel(
             IPaymentRepository paymentRepository,
@@ -79,10 +74,10 @@ namespace OfflineAccounting.WPF.ViewModels
             ToDate = DateTime.Today;
             FromDate = DateTime.Today.AddDays(-30);
 
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             try
             {
@@ -167,8 +162,8 @@ namespace OfflineAccounting.WPF.ViewModels
             FilteredPayments = new ObservableCollection<Payment>(filteredList);
 
             // Calculate totals
-            TotalReceipts = filteredList.Where(p => p.Type == "Receipt").Sum(p => p.Amount);
-            TotalPayments = filteredList.Where(p => p.Type == "Payment").Sum(p => p.Amount);
+            TotalReceipts = filteredList.Where(p => p.Type == Constants.PaymentTypes.Receipt).Sum(p => p.Amount);
+            TotalPayments = filteredList.Where(p => p.Type == Constants.PaymentTypes.Payment).Sum(p => p.Amount);
         }
 
         [RelayCommand]

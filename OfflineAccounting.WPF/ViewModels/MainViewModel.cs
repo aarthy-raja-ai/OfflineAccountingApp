@@ -141,6 +141,7 @@ namespace OfflineAccounting.WPF.ViewModels
                         case "Items": NavigateToItems(); break;
                         case "InvoiceHistory": NavigateToInvoiceHistory(); break;
                         case "PurchaseHistory": NavigateToPurchaseHistory(); break;
+                        case "Logout": _ = Logout(); break;
                     }
                 });
         }
@@ -304,6 +305,15 @@ namespace OfflineAccounting.WPF.ViewModels
         public void DecreaseFontSize()
         {
             if (FontScale > 0.8) FontScale -= 0.1;
+        }
+
+        [RelayCommand]
+        public async Task Logout()
+        {
+            _userContext.CurrentUser = null;
+            _userContext.ActiveCompany = null;
+            IsLoggedIn = false;
+            await NavigateToLogin();
         }
 
         [RelayCommand]

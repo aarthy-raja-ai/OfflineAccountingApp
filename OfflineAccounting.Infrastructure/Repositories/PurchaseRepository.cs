@@ -29,6 +29,15 @@ namespace OfflineAccounting.Infrastructure.Repositories
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
 
+        public override async Task<IEnumerable<Purchase>> GetAllAsync()
+        {
+            return await _context.Purchases
+                .Include(p => p.Party)
+                .Include(p => p.Items)
+                .OrderByDescending(p => p.Date)
+                .ToListAsync();
+        }
+
         public async Task<IEnumerable<Purchase>> GetByPartyIdAsync(int partyId)
         {
             return await _context.Purchases

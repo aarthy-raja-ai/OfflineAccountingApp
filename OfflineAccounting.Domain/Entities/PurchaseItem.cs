@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace OfflineAccounting.Domain.Entities
 {
-    public class PurchaseItem
+    public class PurchaseItem : System.ComponentModel.INotifyPropertyChanged
     {
         [Key]
         public int Id { get; set; }
@@ -15,16 +15,59 @@ namespace OfflineAccounting.Domain.Entities
 
         public string ItemName { get; set; } = string.Empty;
 
-        public decimal Quantity { get; set; }
-        public decimal Rate { get; set; }
+        private decimal _quantity;
+        public decimal Quantity 
+        { 
+            get => _quantity; 
+            set { _quantity = value; OnPropertyChanged(nameof(Quantity)); } 
+        }
+
+        private decimal _rate;
+        public decimal Rate 
+        { 
+            get => _rate; 
+            set { _rate = value; OnPropertyChanged(nameof(Rate)); } 
+        }
+
         public decimal TaxRate { get; set; }
-        public decimal TaxAmount { get; set; }
+        
+        private decimal _taxAmount;
+        public decimal TaxAmount 
+        { 
+            get => _taxAmount; 
+            set { _taxAmount = value; OnPropertyChanged(nameof(TaxAmount)); } 
+        }
         
         // GST Breakdown
-        public decimal CGST { get; set; }
-        public decimal SGST { get; set; }
-        public decimal IGST { get; set; }
+        private decimal _cgst;
+        public decimal CGST 
+        { 
+            get => _cgst; 
+            set { _cgst = value; OnPropertyChanged(nameof(CGST)); } 
+        }
 
-        public decimal Total { get; set; }
+        private decimal _sgst;
+        public decimal SGST 
+        { 
+            get => _sgst; 
+            set { _sgst = value; OnPropertyChanged(nameof(SGST)); } 
+        }
+
+        private decimal _igst;
+        public decimal IGST 
+        { 
+            get => _igst; 
+            set { _igst = value; OnPropertyChanged(nameof(IGST)); } 
+        }
+
+        private decimal _total;
+        public decimal Total 
+        { 
+            get => _total; 
+            set { _total = value; OnPropertyChanged(nameof(Total)); } 
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(name));
     }
 }

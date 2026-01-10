@@ -7,6 +7,7 @@ using OfflineAccounting.Infrastructure.Logging;
 using OfflineAccounting.Infrastructure.Repositories;
 using OfflineAccounting.Infrastructure.Security;
 using OfflineAccounting.Infrastructure.Services;
+using OfflineAccounting.WPF.Services;
 using OfflineAccounting.WPF.ViewModels;
 using System;
 using System.Windows;
@@ -59,6 +60,7 @@ namespace OfflineAccounting.WPF
             services.AddTransient<IInventoryService, InventoryService>();
             services.AddTransient<IPdfService, PdfService>();
             services.AddTransient<IGstReportService, GstReportService>();
+            services.AddSingleton<IOcrService, OcrService>();
             // services.AddTransient<IPricePredictionService, PricePredictionService>();
             // services.AddSingleton<OfflineAccounting.Application.Services.IImageService, ImageService>();
             services.AddDbContext<AppDbContext>();
@@ -100,7 +102,14 @@ namespace OfflineAccounting.WPF
                 s.GetRequiredService<IAuditService>(),
                 s.GetRequiredService<IPdfService>()));
             services.AddTransient<PaymentViewModel>();
-            services.AddTransient<PurchaseViewModel>();
+            services.AddTransient<PurchaseViewModel>(s => new PurchaseViewModel(
+                s.GetRequiredService<IPurchaseRepository>(),
+                s.GetRequiredService<IPartyRepository>(),
+                s.GetRequiredService<IItemRepository>(),
+                s.GetRequiredService<IGstService>(),
+                s.GetRequiredService<IAccountingService>(),
+                s.GetRequiredService<IUserContext>(),
+                s.GetRequiredService<IOcrService>()));
             services.AddTransient<DashboardViewModel>();
             services.AddTransient<ReportViewModel>();
             services.AddTransient<SettingsViewModel>();

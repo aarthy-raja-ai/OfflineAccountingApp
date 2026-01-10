@@ -33,7 +33,17 @@ namespace OfflineAccounting.Infrastructure.Repositories
         {
             return await _context.Quotations
                 .Include(q => q.Items)
+                .Include(q => q.Party)
                 .FirstOrDefaultAsync(q => q.Id == id);
+        }
+
+        public override async Task<IEnumerable<Quotation>> GetAllAsync()
+        {
+            return await _context.Quotations
+                .Include(q => q.Party)
+                .Include(q => q.Items)
+                .OrderByDescending(q => q.Date)
+                .ToListAsync();
         }
     }
 }

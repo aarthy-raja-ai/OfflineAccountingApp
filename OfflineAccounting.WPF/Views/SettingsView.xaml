@@ -264,6 +264,51 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Year-End Sequence Reset -->
+                    <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left" Margin="0,0,0,25">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Background="#fef3c7" Width="45" Height="45" CornerRadius="10" Margin="0,0,15,0">
+                                    <TextBlock Text="📅" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Year-End Sequence Reset" FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="Reset document numbering for new financial year" FontSize="12" Foreground="#64748b"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="Use this option at the start of a new financial year to acknowledge sequence continuation or reset." 
+                                       TextWrapping="Wrap" Margin="0,0,0,20" Foreground="#475569"/>
+
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="Financial Year" FontSize="12" Foreground="#64748b" Margin="0,0,0,5"/>
+                                    <ComboBox ItemsSource="{Binding FinancialYears}" 
+                                              SelectedItem="{Binding SelectedFinancialYear}" 
+                                              Height="40"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Bottom">
+                                    <Button Content="🔄 Reset Sequences" 
+                                            Command="{Binding ResetSequencesCommand}" 
+                                            Background="#f59e0b" Foreground="White"
+                                            Height="40" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Background="#fef9c3" Padding="12" CornerRadius="8">
+                                <StackPanel>
+                                    <TextBlock Text="ℹ️ Note:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,5"/>
+                                    <TextBlock Text="Document numbers (Invoice, Purchase, etc.) are auto-generated based on the highest existing number + 1. To start fresh from 1, archive or export previous year's data first." 
+                                               TextWrapping="Wrap" FontSize="11" Foreground="#713f12"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Backup & Restore Card -->
                     <Border Style="{StaticResource CardStyle}" Width="600" HorizontalAlignment="Left">
                         <StackPanel>

@@ -93,6 +93,15 @@
         <DataTemplate DataType="{x:Type viewmodels:JournalEntryViewModel}">
             <views:JournalEntryView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:PurchaseHistoryViewModel}">
+            <views:PurchaseHistoryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:GstReportViewModel}">
+            <views:GstReportView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:RecurringExpenseViewModel}">
+            <views:RecurringExpenseView/>
+        </DataTemplate>
         
         <!-- Expandable Menu Header Style -->
         <Style x:Key="ExpanderHeaderStyle" TargetType="ToggleButton">

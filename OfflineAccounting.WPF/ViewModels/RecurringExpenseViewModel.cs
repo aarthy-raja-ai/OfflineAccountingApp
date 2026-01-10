@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -39,7 +40,7 @@ namespace OfflineAccounting.WPF.ViewModels
         private ExpenseCategory? _selectedCategory;
 
         public List<string> Frequencies { get; } = new() { "Daily", "Weekly", "Monthly", "Yearly" };
-        public List<string> Modes { get; } = new() { "Cash", "Bank", "UPI" };
+        public List<string> Modes { get; } = Constants.PaymentModes.All;
 
         public RecurringExpenseViewModel(
             IExpenseService expenseService,
@@ -55,12 +56,19 @@ namespace OfflineAccounting.WPF.ViewModels
             _userContext = userContext;
 
             CreateNewRecurring();
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
-            await LoadDataAsync();
+            try
+            {
+                await LoadDataAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to load data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void CreateNewRecurring()
@@ -69,7 +77,7 @@ namespace OfflineAccounting.WPF.ViewModels
             {
                 StartDate = DateTime.Today,
                 Frequency = "Monthly",
-                Mode = "Cash",
+                Mode = Constants.PaymentModes.Cash,
                 IsActive = true,
                 AutoCreate = true
             };

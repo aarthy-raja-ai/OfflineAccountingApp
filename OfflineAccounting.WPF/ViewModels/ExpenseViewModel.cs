@@ -4,6 +4,7 @@ using Microsoft.Win32;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -50,10 +51,10 @@ namespace OfflineAccounting.WPF.ViewModels
             _userContext = userContext;
 
             CreateNewExpense();
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             try
             {
@@ -70,7 +71,7 @@ namespace OfflineAccounting.WPF.ViewModels
             CurrentExpense = new Expense
             {
                 Date = DateTime.Now,
-                Mode = "Cash"
+                Mode = Constants.PaymentModes.Cash
             };
             SelectedLedger = null;
         }

@@ -143,15 +143,28 @@
                     </Grid>
                 </Border>
                 
-                <!-- Refresh Button -->
-                <Button Grid.Column="2" Command="{Binding LoadDashboardDataCommand}" 
-                        Background="{StaticResource PrimaryBrush}" Foreground="White" 
-                        Padding="20,10" FontWeight="SemiBold">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,8,0"/>
-                        <TextBlock Text="Refresh Data"/>
-                    </StackPanel>
-                </Button>
+                <!-- Refresh & Logout -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Command="{Binding LoadDashboardDataCommand}" 
+                            Background="{StaticResource PrimaryBrush}" Foreground="White" 
+                            Padding="15,10" FontWeight="SemiBold" Margin="0,0,10,0"
+                            Style="{StaticResource QuickActionButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding LogoutCommand}" 
+                            Background="#f1f5f9" Foreground="#e11d48" 
+                            Padding="15,10" FontWeight="SemiBold"
+                            Style="{StaticResource QuickActionButton}" BorderThickness="1" BorderBrush="#fecdd3">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7E8;" FontFamily="{StaticResource IconFont}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Logout" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
         
@@ -317,17 +330,69 @@
                     <Border Style="{StaticResource CardStyle}" Margin="0,15,0,0">
                         <StackPanel>
                             <TextBlock Text="BUSINESS INSIGHTS" FontSize="12" FontWeight="Bold" Foreground="#64748b" Margin="0,0,0,15"/>
-                            
-                            <!-- Simple Bar Chart Placeholder -->
-                            <Grid Height="180">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center">
-                                    <Rectangle Width="35" Height="60" Fill="#cbd5e1" Margin="8,0" RadiusX="6" RadiusY="6"/>
-                                    <Rectangle Width="35" Height="100" Fill="#94a3b8" Margin="8,0" RadiusX="6" RadiusY="6"/>
-                                    <Rectangle Width="35" Height="130" Fill="#6366f1" Margin="8,0" RadiusX="6" RadiusY="6"/>
-                                    <Rectangle Width="35" Height="90" Fill="#4f46e5" Margin="8,0" RadiusX="6" RadiusY="6"/>
-                                    <Rectangle Width="35" Height="150" Fill="#312e81" Margin="8,0" RadiusX="6" RadiusY="6"/>
-                                </StackPanel>
+
+                            <!-- Dynamic Bar Chart -->
+                            <Grid Height="200" Margin="0,10,0,0">
+                                <ItemsControl ItemsSource="{Binding SalesTrend}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="10,0">
+                                                <Grid>
+                                                    <Border Background="#e2e8f0" Width="40" Height="150" CornerRadius="8" Opacity="0.3"/>
+                                                    <Border Width="40" Height="{Binding PercentageHeight}" 
+                                                            Background="{StaticResource PrimaryGradient}" 
+                                                            VerticalAlignment="Bottom" CornerRadius="8">
+                                                        <Border.ToolTip>
+                                                            <ToolTip Content="{Binding Amount, StringFormat='₹ {0:N0}'}"/>
+                                                        </Border.ToolTip>
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock Text="{Binding MonthName}" HorizontalAlignment="Center" 
+                                                           Margin="0,8,0,0" FontSize="11" Foreground="#64748b"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Recent Activity Section -->
+                    <Border Style="{StaticResource CardStyle}" Margin="0,15,0,0">
+                        <StackPanel>
+                            <TextBlock Text="RECENT ACTIVITY" FontSize="12" FontWeight="Bold" Foreground="#64748b" Margin="0,0,0,15"/>
+                            <ItemsControl ItemsSource="{Binding RecentActivities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderThickness="0,0,0,1" BorderBrush="#f1f5f9" Padding="0,12">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="{Binding Color}" Opacity="0.1" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="0" Text="{Binding Icon}" FontFamily="{StaticResource IconFont}" Foreground="{Binding Color}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding PartyName}" FontWeight="SemiBold" FontSize="13" Foreground="#1e293b"/>
+                                                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="#64748b"/>
+                                                </StackPanel>
+                                                
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Amount, StringFormat='₹ {0:N0}'}" FontWeight="Bold" FontSize="13" Foreground="#1e293b"/>
+                                                    <TextBlock Text="{Binding Date, StringFormat='dd MMM'}" FontSize="11" Foreground="#94a3b8" HorizontalAlignment="Right"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>

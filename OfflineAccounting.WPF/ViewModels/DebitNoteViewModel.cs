@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -75,10 +76,10 @@ namespace OfflineAccounting.WPF.ViewModels
             _userContext = userContext;
 
             CreateNewDebitNote();
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             try
             {
@@ -108,7 +109,7 @@ namespace OfflineAccounting.WPF.ViewModels
         private async Task LoadDataAsync()
         {
             var parties = await _partyRepository.GetAllAsync();
-            Vendors = new ObservableCollection<Party>(parties.Where(p => p.Type == "Vendor"));
+            Vendors = new ObservableCollection<Party>(parties.Where(p => p.Type == Constants.PartyTypes.Vendor));
 
             var items = await _itemRepository.GetAllAsync();
             Items = new ObservableCollection<Item>(items);
@@ -121,7 +122,7 @@ namespace OfflineAccounting.WPF.ViewModels
         {
             if (value != null)
             {
-                _ = LoadVendorPurchasesAsync(value.Id);
+                LoadVendorPurchasesAsync(value.Id);
             }
             else
             {
@@ -129,10 +130,17 @@ namespace OfflineAccounting.WPF.ViewModels
             }
         }
 
-        private async Task LoadVendorPurchasesAsync(int vendorId)
+        private async void LoadVendorPurchasesAsync(int vendorId)
         {
-            var purchases = await _purchaseRepository.GetByPartyIdAsync(vendorId);
-            VendorPurchases = new ObservableCollection<Purchase>(purchases);
+            try
+            {
+                var purchases = await _purchaseRepository.GetByPartyIdAsync(vendorId);
+                VendorPurchases = new ObservableCollection<Purchase>(purchases);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading purchases: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         partial void OnSelectedPurchaseChanged(Purchase? value)

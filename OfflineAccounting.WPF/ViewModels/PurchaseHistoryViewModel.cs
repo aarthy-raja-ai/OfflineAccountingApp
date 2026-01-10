@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using OfflineAccounting.Application.Interfaces.Repositories;
 using OfflineAccounting.Application.Interfaces.Services;
 using OfflineAccounting.Domain.Entities;
+using OfflineAccounting.Domain.Constants;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -56,21 +57,25 @@ namespace OfflineAccounting.WPF.ViewModels
             ToDate = DateTime.Today;
             FromDate = DateTime.Today.AddDays(-30);
 
-            _ = InitializeAsync();
+            InitializeAsync();
         }
 
-        private async Task InitializeAsync()
+        private async void InitializeAsync()
         {
             IsLoading = true;
             try
             {
                 var vendors = await _partyRepository.GetAllAsync();
-                Vendors = new ObservableCollection<Party>(vendors.Where(p => p.Type == "Vendor"));
+                Vendors = new ObservableCollection<Party>(vendors.Where(p => p.Type == Constants.PartyTypes.Vendor));
 
                 var purchases = await _purchaseRepository.GetAllAsync();
                 Purchases = new ObservableCollection<Purchase>(purchases.OrderByDescending(p => p.Date));
                 
                 ApplyFilters();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to load data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally
             {
@@ -109,9 +114,9 @@ namespace OfflineAccounting.WPF.ViewModels
         }
 
         [RelayCommand]
-        public async Task RefreshAsync()
+        public void RefreshAsync()
         {
-            await InitializeAsync();
+            InitializeAsync();
         }
 
         [RelayCommand]
@@ -121,5 +126,57 @@ namespace OfflineAccounting.WPF.ViewModels
             // TODO: Implement delete logic if requested, for now just placeholder
             MessageBox.Show("Delete functionality for purchases can be implemented if needed.", "Info");
         }
+
+        [RelayCommand]
+        public async Task RecordPaymentAsync()
+        {
+            if (SelectedPurchase == null)
+            {
+                MessageBox.Show("Please select a purchase to record a payment.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (SelectedPurchase.BalanceAmount <= 0)
+            {
+                MessageBox.Show("This purchase is already fully paid.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var dialog = new Views.PaymentDialog(SelectedPurchase.BalanceAmount);
+            dialog.ShowDialog();
+
+            if (!dialog.IsSaved) return;
+
+            decimal paymentAmount = dialog.PaymentAmount;
+
+            if (paymentAmount <= 0)
+            {
+                MessageBox.Show("Please enter a valid positive amount.", "Invalid Input", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (paymentAmount > SelectedPurchase.BalanceAmount)
+            {
+                MessageBox.Show($"Payment amount cannot exceed balance (₹{SelectedPurchase.BalanceAmount:N2}).", "Invalid Input", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                SelectedPurchase.PaidAmount += paymentAmount;
+                SelectedPurchase.BalanceAmount = SelectedPurchase.TotalAmount - SelectedPurchase.PaidAmount;
+                await _purchaseRepository.UpdateAsync(SelectedPurchase);
+                
+                ApplyFilters();
+                Views.ThemedMessageBox.ShowSuccess($"Payment of ₹{paymentAmount:N2} recorded on {dialog.PaymentDate:dd-MMM-yyyy} via {dialog.PaymentMode}.\nNew Balance: ₹{SelectedPurchase.BalanceAmount:N2}");
+            }
+            catch (Exception ex)
+            {
+                Views.ThemedMessageBox.ShowError($"Error recording payment: {ex.Message}");
+            }
+
+        }
+
     }
 }
+

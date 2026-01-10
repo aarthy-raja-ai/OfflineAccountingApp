@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace OfflineAccounting.WPF.ViewModels
 {
-    public partial class DashboardViewModel : ObservableObject
+    public partial class DashboardViewModel : ObservableObject, IDisposable
     {
         private readonly AppDbContext _context;
         private readonly IUserContext _userContext;
@@ -71,6 +71,9 @@ namespace OfflineAccounting.WPF.ViewModels
         [ObservableProperty]
         private ObservableCollection<Item> _lowStockItems = new();
 
+        [ObservableProperty]
+        private ObservableCollection<SalesTrendPoint> _salesTrend = new();
+
         // Recent Activity
         [ObservableProperty]
         private ObservableCollection<RecentActivityItem> _recentActivities = new();
@@ -87,13 +90,25 @@ namespace OfflineAccounting.WPF.ViewModels
             // Subscribe to company change events for auto-refresh
             _userContext.ActiveCompanyChanged += OnActiveCompanyChanged;
             
-            _ = LoadDashboardData();
+            InitializeAsync();
+        }
+
+        private async void InitializeAsync()
+        {
+            try
+            {
+                await LoadDashboardData();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Dashboard initialization error: {ex.Message}");
+            }
         }
 
         private void OnActiveCompanyChanged()
         {
             CompanyName = _userContext.ActiveCompany?.Name ?? "No Active Company";
-            _ = LoadDashboardData();
+            InitializeAsync();
         }
 
         // Navigation Commands
@@ -129,6 +144,9 @@ namespace OfflineAccounting.WPF.ViewModels
 
         [RelayCommand]
         public void NavigateToQuotations() => _navigate?.Invoke("Quotation");
+
+        [RelayCommand]
+        public void Logout() => _navigate?.Invoke("Logout");
 
         [RelayCommand]
         public void NavigateToPaymentIn() => _navigate?.Invoke("Payment");
@@ -233,11 +251,77 @@ namespace OfflineAccounting.WPF.ViewModels
                 {
                     LowStockItems.Add(item);
                 }
+
+                // 12. Sales Trend (Last 5 Months)
+                var months = Enumerable.Range(0, 5).Reverse();
+                SalesTrend.Clear();
+                foreach (var m in months)
+                {
+                    var targetMonth = today.AddMonths(-m);
+                    var startOfMonth = new DateTime(targetMonth.Year, targetMonth.Month, 1);
+                    var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
+
+                    var monthlySales = await _context.Invoices
+                        .Where(i => i.CompanyId == companyId && i.Date >= startOfMonth && i.Date <= endOfMonth)
+                        .SumAsync(i => i.TotalAmount);
+
+                    SalesTrend.Add(new SalesTrendPoint 
+                    { 
+                        MonthName = targetMonth.ToString("MMM"), 
+                        Amount = (double)monthlySales,
+                        // Visual height mapping (max height 150)
+                        PercentageHeight = monthlySales > 0 ? Math.Min(150, (double)monthlySales / 1000) : 10 // Placeholder logic for scaling
+                    });
+                }
+
+                // 13. Recent Activities
+                var recentSales = await _context.Invoices
+                    .Where(i => i.CompanyId == companyId)
+                    .OrderByDescending(i => i.Date)
+                    .Take(5)
+                    .Select(i => new RecentActivityItem
+                    {
+                        Type = "Sale",
+                        Description = $"Invoice #{i.InvoiceNumber}",
+                        Amount = i.TotalAmount,
+                        Date = i.Date,
+                        PartyName = i.Party.Name
+                    })
+                    .ToListAsync();
+
+                var recentPurchases = await _context.Purchases
+                    .Where(p => p.CompanyId == companyId)
+                    .OrderByDescending(p => p.Date)
+                    .Take(5)
+                    .Select(p => new RecentActivityItem
+                    {
+                        Type = "Purchase",
+                        Description = $"Purchase #{p.PurchaseNumber}",
+                        Amount = p.TotalAmount,
+                        Date = p.Date,
+                        PartyName = p.Party.Name
+                    })
+                    .ToListAsync();
+
+                RecentActivities.Clear();
+                var combined = recentSales.Concat(recentPurchases)
+                    .OrderByDescending(a => a.Date)
+                    .Take(8);
+                
+                foreach (var activity in combined)
+                {
+                    RecentActivities.Add(activity);
+                }
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Dashboard Load Error: {ex.Message}");
             }
+        }
+
+        public void Dispose()
+        {
+            _userContext.ActiveCompanyChanged -= OnActiveCompanyChanged;
         }
     }
 
@@ -249,5 +333,14 @@ namespace OfflineAccounting.WPF.ViewModels
         public decimal Amount { get; set; }
         public DateTime Date { get; set; }
         public string PartyName { get; set; } = string.Empty;
+        public string Icon => Type == "Sale" ? "\uE136" : "\uED15";
+        public string Color => Type == "Sale" ? "#22c55e" : "#ef4444";
+    }
+
+    public class SalesTrendPoint
+    {
+        public string MonthName { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public double PercentageHeight { get; set; }
     }
 }

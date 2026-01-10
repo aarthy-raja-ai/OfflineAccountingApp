@@ -122,7 +122,19 @@
                     <!-- Customer -->
                     <StackPanel Grid.Column="3" Margin="0,0,10,0">
                         <TextBlock Text="Customer *" Style="{StaticResource CompactLabel}"/>
-                        <ComboBox ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}" DisplayMemberPath="Name" Style="{StaticResource CompactComboBox}" IsEditable="True"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox ItemsSource="{Binding Parties}" 
+                                      SelectedItem="{Binding SelectedParty}" 
+                                      Text="{Binding PartySearchText, UpdateSourceTrigger=PropertyChanged}"
+                                      DisplayMemberPath="Name" 
+                                      Style="{StaticResource CompactComboBox}" 
+                                      IsEditable="True"/>
+                            <Button Grid.Column="1" Command="{Binding QuickAddPartyCommand}" Content="+" Padding="10,0" Margin="4,0,0,0" Background="#f1f5f9" BorderThickness="0" ToolTip="Quick Add Party"/>
+                        </Grid>
                     </StackPanel>
 
                     <!-- Tax Inclusive Checkbox -->
@@ -176,16 +188,16 @@
             <Border Grid.Row="0" Background="#f8fafc" Padding="20,12" BorderThickness="0,0,0,1" BorderBrush="#e2e8f0">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="40"/>  <!-- S.No -->
-                        <ColumnDefinition Width="2*"/>  <!-- Item Name -->
-                        <ColumnDefinition Width="100"/> <!-- Quantity -->
-                        <ColumnDefinition Width="80"/>  <!-- Unit -->
-                        <ColumnDefinition Width="120"/> <!-- Rate -->
-                        <ColumnDefinition Width="80"/>  <!-- Disc% -->
-                        <ColumnDefinition Width="80"/>  <!-- Tax% -->
-                        <ColumnDefinition Width="60"/>  <!-- Tax Toggle -->
-                        <ColumnDefinition Width="120"/> <!-- Amount -->
-                        <ColumnDefinition Width="80"/>  <!-- Add Button -->
+                        <ColumnDefinition Width="35"/>  <!-- S.No -->
+                        <ColumnDefinition Width="*"/>   <!-- Item Name -->
+                        <ColumnDefinition Width="70"/>  <!-- Quantity -->
+                        <ColumnDefinition Width="50"/>  <!-- Unit -->
+                        <ColumnDefinition Width="90"/>  <!-- Rate -->
+                        <ColumnDefinition Width="60"/>  <!-- Disc% -->
+                        <ColumnDefinition Width="50"/>  <!-- Tax% -->
+                        <ColumnDefinition Width="50"/>  <!-- Tax Toggle -->
+                        <ColumnDefinition Width="90"/>  <!-- Amount -->
+                        <ColumnDefinition Width="70"/>  <!-- Add Button -->
                     </Grid.ColumnDefinitions>
                     
                     <Grid.RowDefinitions>
@@ -211,6 +223,7 @@
                     <ComboBox Grid.Row="1" Grid.Column="1" 
                               ItemsSource="{Binding Items}" 
                               SelectedItem="{Binding SelectedItemToAdd}"
+                              Text="{Binding ProductSearchText, UpdateSourceTrigger=PropertyChanged}"
                               DisplayMemberPath="Name"
                               IsEditable="True"
                               Height="32" Margin="0,4,4,0"/>
@@ -227,7 +240,7 @@
                     
                     <CheckBox Grid.Row="1" Grid.Column="7" Content="Inc" IsChecked="{Binding IsTaxInclusive}" VerticalAlignment="Center" Margin="4,4,4,0" ToolTip="Tax Inclusive"/>
                     
-                    <TextBlock Grid.Row="1" Grid.Column="8" Text="0.00" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="4,4,4,0"/>
+                    <TextBlock Grid.Row="1" Grid.Column="8" Text="{Binding CurrentAddAmount, StringFormat=N2}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="4,4,4,0"/>
                     
                     <Button Grid.Row="1" Grid.Column="9" Command="{Binding AddItemCommand}" Height="32" Margin="0,4,0,0" Background="{StaticResource SuccessBrush}" Foreground="White" BorderThickness="0" Padding="10,0">
                         <TextBlock Text="+ Add" FontSize="12" FontWeight="SemiBold"/>
@@ -243,8 +256,8 @@
                       RowHeight="40" FontSize="13"
                       Margin="20,0">
                 <DataGrid.Columns>
-                    <!-- S.No -->
-                    <DataGridTextColumn Header="#" Width="40" IsReadOnly="True" Binding="{Binding SerialNumber}">
+                    <!-- S.No (Using Index for now) -->
+                    <DataGridTextColumn Header="#" Width="35" IsReadOnly="True" Binding="{Binding Id}">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -265,7 +278,7 @@
                     </DataGridTextColumn>
 
                     <!-- Quantity (Editable) -->
-                    <DataGridTextColumn Header="Quantity" Width="100" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}">
+                    <DataGridTextColumn Header="Quantity" Width="70" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -274,7 +287,7 @@
                     </DataGridTextColumn>
 
                     <!-- Unit -->
-                    <DataGridTextColumn Header="Unit" Width="80" Binding="{Binding Unit}" IsReadOnly="True">
+                    <DataGridTextColumn Header="Unit" Width="50" Binding="{Binding Item.Unit}" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -284,7 +297,7 @@
                     </DataGridTextColumn>
 
                     <!-- Rate (Editable) -->
-                    <DataGridTextColumn Header="Rate" Width="120" Binding="{Binding Rate, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}">
+                    <DataGridTextColumn Header="Rate" Width="90" Binding="{Binding Rate, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -293,7 +306,7 @@
                     </DataGridTextColumn>
 
                     <!-- Discount % (Editable) -->
-                    <DataGridTextColumn Header="Disc %" Width="80" Binding="{Binding DiscountPercent, UpdateSourceTrigger=PropertyChanged}">
+                    <DataGridTextColumn Header="Disc %" Width="60" Binding="{Binding DiscountPercent, UpdateSourceTrigger=PropertyChanged}">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -302,7 +315,7 @@
                     </DataGridTextColumn>
 
                     <!-- Tax % -->
-                    <DataGridTextColumn Header="Tax %" Width="80" Binding="{Binding TaxPercent}" IsReadOnly="True">
+                    <DataGridTextColumn Header="Tax %" Width="50" Binding="{Binding TaxRate}" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="VerticalAlignment" Value="Center"/>
@@ -312,7 +325,7 @@
                     </DataGridTextColumn>
 
                     <!-- Tax Inclusive/Exclusive Toggle -->
-                    <DataGridTemplateColumn Header="Tax Type" Width="60">
+                    <DataGridTemplateColumn Header="Tax Type" Width="50">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding IsTaxInclusive, UpdateSourceTrigger=PropertyChanged}" 
@@ -324,8 +337,8 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <!-- Amount (Editable for Spot Editing) -->
-                    <DataGridTextColumn Header="Amount" Width="120" Binding="{Binding Amount, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}">
+                    <!-- Total Amount -->
+                    <DataGridTextColumn Header="Amount" Width="90" Binding="{Binding Total, StringFormat=N2}" IsReadOnly="True">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right"/>
